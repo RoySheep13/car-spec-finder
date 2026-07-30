@@ -1,217 +1,567 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>車輛規格查詢小工具</title>
+    <title>AUTO-SPEC HUB | 極速車庫規格數據庫</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: {
+                            red: '#ff2e4c',
+                            cyan: '#00f0ff',
+                            gold: '#ffb703'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 46, 76, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 240, 255, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
         }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 600px;
+        .glass-card {
+            background: rgba(18, 24, 38, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        h2 {
-            text-align: center;
-            color: #333;
+        .glow-effect:hover {
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
         }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #555;
-        }
-        select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 16px;
-        }
-        .result-box {
-            margin-top: 30px;
-            padding: 20px;
-            background: #eef2f7;
-            border-left: 5px solid #007bff;
-            border-radius: 4px;
-            display: none;
-        }
-        .result-box h3 {
-            margin-top: 0;
-            color: #007bff;
-        }
-        .result-box p {
-            margin: 8px 0;
-            color: #333;
+        .spec-icon-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.08);
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col font-sans">
 
-<div class="container">
-    <h2>車輛規格即時查詢</h2>
-    
-    <!-- 品牌選擇 -->
-    <div class="form-group">
-        <label for="brandSelect">選擇品牌：</label>
-        <select id="brandSelect" onchange="updateYears()">
-            <option value="">-- 請選擇品牌 --</option>
-        </select>
-    </div>
+    <!-- 頂部導航列 -->
+    <header class="w-full glass-card border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-red to-orange-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-red-500/30">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div>
+                    <h1 class="font-orbitron font-extrabold text-xl tracking-wider bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                        DRIVE<span class="text-accent-cyan">SPEC</span> HUB
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">極速車款詳細規格資料庫</p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-4 text-sm text-slate-400">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-bolt text-accent-gold"></i> 即時檢索</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-accent-cyan"></i> 官方數據彙整</span>
+            </div>
+        </div>
+    </header>
 
-    <!-- 年份選擇 -->
-    <div class="form-group">
-        <label for="yearSelect">選擇年份：</label>
-        <select id="yearSelect" onchange="updateModels()" disabled>
-            <option value="">-- 請先選擇品牌 --</option>
-        </select>
-    </div>
-
-    <!-- 型號選擇 -->
-    <div class="form-group">
-        <label for="modelSelect">選擇型號：</label>
-        <select id="modelSelect" onchange="showCarInfo()" disabled>
-            <option value="">-- 請先選擇年份 --</option>
-        </select>
-    </div>
-
-    <!-- 結果顯示區 -->
-    <div id="resultBox" class="result-box">
-        <h3 id="carTitle">車輛詳細資訊</h3>
-        <p><strong>引擎型式：</strong> <span id="carEngine"></span></p>
-        <p><strong>最大馬力：</strong> <span id="carHp"></span></p>
-        <p><strong>變速箱：</strong> <span id="carTransmission"></span></p>
-        <p><strong>驅動方式：</strong> <span id="carDrive"></span></p>
-    </div>
-</div>
-
-<script>
-    // 模擬車輛資料庫
-    const carDatabase = {
-        "Ford": {
-            "2024": [
-                {
-                    name: "Mustang GT 5.0",
-                    engine: "5.0L V8 自然進氣",
-                    hp: "486 ps",
-                    transmission: "10速手自排",
-                    drive: "後輪驅動 (RWD)"
-                },
-                {
-                    name: "Ranger Raptor",
-                    engine: "3.0L V6 雙渦輪增壓汽油",
-                    hp: "292 ps",
-                    transmission: "10速手自排",
-                    drive: "智慧型四輪驅動 (4WD)"
-                }
-            ]
-        },
-        "Nissan": {
-            "2024": [
-                {
-                    name: "GT-R R35 NISMO",
-                    engine: "3.8L V6 雙渦輪增壓",
-                    hp: "600 ps",
-                    transmission: "6速雙離合器半自動",
-                    drive: "ATTESA E-TS 四輪驅動"
-                }
-            ]
-        }
-    };
-
-    // 初始化品牌選單
-    window.onload = function() {
-        const brandSelect = document.getElementById("brandSelect");
-        for (let brand in carDatabase) {
-            let option = document.createElement("option");
-            option.value = brand;
-            option.textContent = brand;
-            brandSelect.appendChild(option);
-        }
-    };
-
-    // 更新年份選單
-    function updateYears() {
-        const brand = document.getElementById("brandSelect").value;
-        const yearSelect = document.getElementById("yearSelect");
-        const modelSelect = document.getElementById("modelSelect");
+    <!-- 主體內容區 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
         
-        yearSelect.innerHTML = '<option value="">-- 請選擇年份 --</option>';
-        modelSelect.innerHTML = '<option value="">-- 請先選擇年份 --</option>';
-        modelSelect.disabled = true;
-        document.getElementById("resultBox").style.display = "none";
+        <!-- 搜尋與選擇器 -->
+        <section class="glass-card rounded-2xl p-6 shadow-2xl">
+            <h2 class="font-orbitron text-lg text-slate-300 font-bold mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-accent-cyan"></i> 車輛條件篩選
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- 品牌選單 -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">1. 選擇車輛品牌</label>
+                    <div class="relative">
+                        <select id="brandSelect" onchange="updateYears()" 
+                            class="w-full bg-slate-900/90 border border-slate-700 hover:border-accent-cyan focus:border-accent-cyan text-slate-100 rounded-xl px-4 py-3 appearance-none focus:outline-none transition-all cursor-pointer font-medium">
+                            <option value="">-- 請選擇品牌 --</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                    </div>
+                </div>
 
-        if (brand) {
-            yearSelect.disabled = false;
-            for (let year in carDatabase[brand]) {
-                let option = document.createElement("option");
-                option.value = year;
-                option.textContent = year;
-                yearSelect.appendChild(option);
-            }
-        } else {
-            yearSelect.disabled = true;
-        }
-    }
+                <!-- 年份選單 -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">2. 選擇出廠年份</label>
+                    <div class="relative">
+                        <select id="yearSelect" onchange="updateModels()" disabled 
+                            class="w-full bg-slate-900/90 border border-slate-700 hover:border-accent-cyan focus:border-accent-cyan text-slate-100 rounded-xl px-4 py-3 appearance-none focus:outline-none transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium">
+                            <option value="">-- 請先選擇品牌 --</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                    </div>
+                </div>
 
-    // 更新型號選單
-    function updateModels() {
-        const brand = document.getElementById("brandSelect").value;
-        const year = document.getElementById("yearSelect").value;
-        const modelSelect = document.getElementById("modelSelect");
-        
-        modelSelect.innerHTML = '<option value="">-- 請選擇型號 --</option>';
-        document.getElementById("resultBox").style.display = "none";
+                <!-- 型號選單 -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">3. 選擇具體車款型號</label>
+                    <div class="relative">
+                        <select id="modelSelect" onchange="showCarInfo()" disabled 
+                            class="w-full bg-slate-900/90 border border-slate-700 hover:border-accent-cyan focus:border-accent-cyan text-slate-100 rounded-xl px-4 py-3 appearance-none focus:outline-none transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium">
+                            <option value="">-- 請先選擇年份 --</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-        if (year) {
-            modelSelect.disabled = false;
-            const models = carDatabase[brand][year];
-            models.forEach((car, index) => {
-                let option = document.createElement("option");
-                option.value = index; // 用索引值對應陣列
-                option.textContent = car.name;
-                modelSelect.appendChild(option);
-            });
-        } else {
-            modelSelect.disabled = true;
-        }
-    }
+        <!-- 初始提示畫面 -->
+        <section id="placeholderState" class="glass-card rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
+            <div class="w-20 h-20 rounded-full bg-slate-800/80 flex items-center justify-center text-slate-500 mb-4 border border-slate-700 text-3xl">
+                <i class="fa-solid fa-car"></i>
+            </div>
+            <h3 class="font-orbitron text-xl text-slate-300 font-bold mb-2">準備好查看車輛性能了嗎？</h3>
+            <p class="text-slate-400 text-sm max-w-md">請在上方選單選擇品牌、年份與型號，我們將立即為您展示詳盡的引擎馬力、0-100km/h加速與外觀照片。</p>
+        </section>
 
-    // 顯示車輛資訊
-    function showCarInfo() {
-        const brand = document.getElementById("brandSelect").value;
-        const year = document.getElementById("yearSelect").value;
-        const modelIndex = document.getElementById("modelSelect").value;
-        const resultBox = document.getElementById("resultBox");
-
-        if (modelIndex !== "") {
-            const car = carDatabase[brand][year][modelIndex];
+        <!-- 車輛詳細規格展示區 (預設隱藏) -->
+        <section id="resultContainer" class="hidden flex-col gap-8">
             
-            document.getElementById("carTitle").textContent = `${brand} ${year} ${car.name}`;
-            document.getElementById("carEngine").textContent = car.engine;
-            document.getElementById("carHp").textContent = car.hp;
-            document.getElementById("carTransmission").textContent = car.transmission;
-            document.getElementById("carDrive").textContent = car.drive;
+            <!-- 標題與寫真看板 -->
+            <div class="glass-card rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+                <!-- 車輛照片 -->
+                <div class="lg:col-span-7 relative group min-h-[300px] sm:min-h-[420px] bg-slate-950 flex items-center justify-center overflow-hidden">
+                    <img id="carImage" src="" alt="車輛照片" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-6 left-6 right-6">
+                        <span id="carBadge" class="inline-block px-3 py-1 bg-accent-red text-white text-xs font-bold rounded-full mb-2 uppercase tracking-widest shadow-lg shadow-red-500/40">Performance</span>
+                        <h2 id="carTitle" class="font-orbitron text-2xl sm:text-4xl font-extrabold text-white tracking-wide">--</h2>
+                    </div>
+                </div>
 
-            resultBox.style.display = "block";
-        } else {
-            resultBox.style.display = "none";
+                <!-- 核心四項關鍵數據 -->
+                <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-slate-900/60">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-accent-red"></i> 核心性能概覽
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- 馬力 -->
+                            <div class="spec-icon-box p-4 rounded-xl">
+                                <span class="text-xs text-slate-400 block mb-1">最大馬力</span>
+                                <div class="font-orbitron text-2xl font-bold text-accent-cyan flex items-baseline gap-1">
+                                    <span id="carHp">--</span> <span class="text-xs text-slate-400 font-sans">hp</span>
+                                </div>
+                            </div>
+                            <!-- 0-100 加速 -->
+                            <div class="spec-icon-box p-4 rounded-xl">
+                                <span class="text-xs text-slate-400 block mb-1">0-100 km/h</span>
+                                <div class="font-orbitron text-2xl font-bold text-accent-gold flex items-baseline gap-1">
+                                    <span id="carZeroToHundred">--</span> <span class="text-xs text-slate-400 font-sans">s</span>
+                                </div>
+                            </div>
+                            <!-- 極速 -->
+                            <div class="spec-icon-box p-4 rounded-xl">
+                                <span class="text-xs text-slate-400 block mb-1">最高極速</span>
+                                <div class="font-orbitron text-2xl font-bold text-white flex items-baseline gap-1">
+                                    <span id="carTopSpeed">--</span> <span class="text-xs text-slate-400 font-sans">km/h</span>
+                                </div>
+                            </div>
+                            <!-- 預估售價 -->
+                            <div class="spec-icon-box p-4 rounded-xl">
+                                <span class="text-xs text-slate-400 block mb-1">預估售價 (NTD)</span>
+                                <div class="font-orbitron text-lg font-bold text-emerald-400">
+                                    <span id="carPrice">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
+                        <span><i class="fa-solid fa-database text-slate-500"></i> 數據狀態：官方核可</span>
+                        <span id="carYearTag" class="px-2.5 py-1 bg-slate-800 rounded-md font-mono text-slate-300">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 詳細規格網格 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 動力與引擎 -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-sm border border-blue-500/20">
+                            <i class="fa-solid fa-engine"></i>
+                        </div>
+                        <h4 class="font-orbitron text-sm font-bold text-slate-200">動力系統 (Powertrain)</h4>
+                    </div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">引擎/動力型式</span>
+                            <span id="carEngine" class="font-medium text-slate-200 text-right">--</span>
+                        </li>
+                        <li class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">峰值扭力</span>
+                            <span id="carTorque" class="font-medium text-slate-200">--</span>
+                        </li>
+                        <li class="flex justify-between py-1">
+                            <span class="text-slate-400">能源/油耗規格</span>
+                            <span id="carFuel" class="font-medium text-slate-200">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 傳動與操控 -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/20">
+                            <i class="fa-solid fa-gears"></i>
+                        </div>
+                        <h4 class="font-orbitron text-sm font-bold text-slate-200">傳動與驅動 (Chassis)</h4>
+                    </div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">變速箱系統</span>
+                            <span id="carTransmission" class="font-medium text-slate-200">--</span>
+                        </li>
+                        <li class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">驅動方式</span>
+                            <span id="carDrive" class="font-medium text-slate-200">--</span>
+                        </li>
+                        <li class="flex justify-between py-1">
+                            <span class="text-slate-400">車重 (Curb Weight)</span>
+                            <span id="carWeight" class="font-medium text-slate-200">--</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 車款特色 -->
+                <div class="glass-card rounded-2xl p-6 md:col-span-2 lg:col-span-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-sm border border-amber-500/20">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <h4 class="font-orbitron text-sm font-bold text-slate-200">車款特色與評價</h4>
+                    </div>
+                    <p id="carDescription" class="text-sm text-slate-400 leading-relaxed">
+                        --
+                    </p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full glass-card border-t border-slate-800 mt-12 py-6 text-center text-xs text-slate-500">
+        <p>© 2026 DRIVE SPEC HUB | 個人汽車資料庫專案</p>
+    </footer>
+
+    <!-- JavaScript 邏輯與擴充資料庫 -->
+    <script>
+        // 擴充的高質感汽車資料庫
+        const carDatabase = {
+            "Porsche": {
+                "2024": [
+                    {
+                        name: "911 GT3 RS (992)",
+                        badge: "Track Weapon",
+                        hp: "525",
+                        torque: "465 Nm",
+                        zeroToHundred: "3.2",
+                        topSpeed: "296",
+                        price: "約 1,478 萬起",
+                        engine: "4.0L 水平對臥六缸自然進氣",
+                        transmission: "7速 PDK 雙離合器",
+                        drive: "後輪驅動 (RWD)",
+                        weight: "1,450 kg",
+                        fuel: "汽油 (98無鉛)",
+                        image: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1200&q=80",
+                        description: "終極賽道空氣力學極致之作，搭載主動式 DRS 翼面系統與高轉速自然進氣引擎，紅線轉速高達 9,000 rpm。"
+                    },
+                    {
+                        name: "Taycan Turbo S",
+                        badge: "EV Hyper Sedan",
+                        hp: "952",
+                        torque: "1,110 Nm",
+                        zeroToHundred: "2.4",
+                        topSpeed: "260",
+                        price: "約 948 萬起",
+                        engine: "前後軸雙永磁同步馬達 (純電)",
+                        transmission: "後軸2速自動變速箱",
+                        drive: "四輪驅動 (AWD)",
+                        weight: "2,295 kg",
+                        fuel: "純電力 (93.4 kWh)",
+                        image: "https://images.unsplash.com/photo-1611821064430-0d40291d0f0d?auto=format&fit=crop&w=1200&q=80",
+                        description: "保時捷純電旗艦跑車，具備超高壓 800V 快充架構與瞬間彈射起步爆發力。"
+                    }
+                ]
+            },
+            "BMW": {
+                "2024": [
+                    {
+                        name: "M4 Competition xDrive",
+                        badge: "Performance Coupe",
+                        hp: "530",
+                        torque: "650 Nm",
+                        zeroToHundred: "3.5",
+                        topSpeed: "290",
+                        price: "約 578 萬起",
+                        engine: "3.0L 直列六缸雙渦輪增壓 (S58)",
+                        transmission: "8速 M Steptronic 手自排",
+                        drive: "M xDrive 可調式四輪驅動",
+                        weight: "1,775 kg",
+                        fuel: "汽油 (98無鉛)",
+                        image: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80",
+                        description: "結合強悍 S58 引擎與靈活可切換純後驅的 M xDrive 系統，兼具日常實用性與狂暴性能。"
+                    },
+                    {
+                        name: "M2 Coupe (G87)",
+                        badge: "Pure M Power",
+                        hp: "460",
+                        torque: "550 Nm",
+                        zeroToHundred: "4.1",
+                        topSpeed: "285",
+                        price: "約 369 萬起",
+                        engine: "3.0L 直列六缸雙渦輪增壓",
+                        transmission: "8速 M Steptronic (可選6速手排)",
+                        drive: "後輪驅動 (RWD)",
+                        weight: "1,700 kg",
+                        fuel: "汽油 (98無鉛)",
+                        image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+                        description: "堅持短軸距、後輪驅動與直六雙渦輪經典配置，是最純粹的寶馬 M 家族操駕機器。"
+                    }
+                ]
+            },
+            "Nissan": {
+                "2024": [
+                    {
+                        name: "GT-R NISMO (R35)",
+                        badge: "Godzilla Legend",
+                        hp: "600",
+                        torque: "652 Nm",
+                        zeroToHundred: "2.8",
+                        topSpeed: "315",
+                        price: "約 1,150 萬起",
+                        engine: "3.8L V6 雙渦輪增壓 (VR38DETT)",
+                        transmission: "6速雙離合器自手排",
+                        drive: "ATTESA E-TS 智慧型四驅",
+                        weight: "1,720 kg",
+                        fuel: "汽油 (98無鉛)",
+                        image: "https://images.unsplash.com/photo-1627454820516-dc767bcb4d3e?auto=format&fit=crop&w=1200&q=80",
+                        description: "東瀛戰神最終演進版，採用 GT3 賽車級渦輪增壓器與碳纖維輕量化空力套件。"
+                    }
+                ]
+            },
+            "Toyota": {
+                "2024": [
+                    {
+                        name: "GR Supra 3.0 Premium",
+                        badge: "GR Sport",
+                        hp: "382",
+                        torque: "500 Nm",
+                        zeroToHundred: "4.1",
+                        topSpeed: "250",
+                        price: "約 269 萬起",
+                        engine: "3.0L 直列六缸渦輪增壓",
+                        transmission: "6速手排 / 8速手自排",
+                        drive: "後輪驅動 (RWD)",
+                        weight: "1,500 kg",
+                        fuel: "汽油 (98無鉛)",
+                        image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+                        description: "TOYOTA GAZOO Racing 攜手開發，50:50 前後配重比例，操控感靈敏精準。"
+                    },
+                    {
+                        name: "GR Yaris 1.6T",
+                        badge: "Rally Special",
+                        hp: "272",
+                        torque: "370 Nm",
+                        zeroToHundred: "5.5",
+                        topSpeed: "230",
+                        price: "約 196 萬起",
+                        engine: "1.6L 直列三缸渦輪增壓 (G16E-GTS)",
+                        transmission: "6速 iMT 智慧手排",
+                        drive: "GR-FOUR 四輪驅動",
+                        weight: "1,280 kg",
+                        fuel: "汽油 (98無鉛)",
+                        image: "https://images.unsplash.com/photo-1609521263047-f8d205293f24?auto=format&fit=crop&w=1200&q=80",
+                        description: "為 WRC 賽事而生的「暴力鴨」，配備前可調三模式 GR-FOUR 四驅系統。"
+                    }
+                ]
+            },
+            "Ford": {
+                "2024": [
+                    {
+                        name: "Mustang GT 5.0 Dark Horse",
+                        badge: "V8 Muscle",
+                        hp: "500",
+                        torque: "567 Nm",
+                        zeroToHundred: "3.9",
+                        topSpeed: "268",
+                        price: "約 299 萬起",
+                        engine: "5.0L Coyote V8 自然進氣",
+                        transmission: "10速手自排 / 6速 TREMEC 手排",
+                        drive: "後輪驅動 (RWD)",
+                        weight: "1,750 kg",
+                        fuel: "汽油 (98無鉛)",
+                        image: "https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=1200&q=80",
+                        description: "美式肌肉車的驕傲，搭載全新第 7 代雙進氣系統 V8 引擎與主動式電磁主動懸吊。"
+                    }
+                ]
+            },
+            "Tesla": {
+                "2024": [
+                    {
+                        name: "Model S Plaid",
+                        badge: "Electric Hyper-sedan",
+                        hp: "1,020",
+                        torque: "1,424 Nm",
+                        zeroToHundred: "2.1",
+                        topSpeed: "322",
+                        price: "約 345 萬起",
+                        engine: "三馬達全輪驅動 (純電)",
+                        transmission: "單速固定齒比",
+                        drive: "全輪驅動 (AWD)",
+                        weight: "2,162 kg",
+                        fuel: "純電力 (100 kWh)",
+                        image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80",
+                        description: "零百加速僅需 2.1 秒的量產車性能怪物，碳纖維包裹轉子馬達可持續輸出超千匹馬力。"
+                    }
+                ]
+            }
+        };
+
+        // 頁面加載完成時初始化品牌
+        window.onload = function() {
+            const brandSelect = document.getElementById("brandSelect");
+            for (let brand in carDatabase) {
+                let option = document.createElement("option");
+                option.value = brand;
+                option.textContent = brand;
+                brandSelect.appendChild(option);
+            }
+        };
+
+        // 更新年份選單
+        function updateYears() {
+            const brand = document.getElementById("brandSelect").value;
+            const yearSelect = document.getElementById("yearSelect");
+            const modelSelect = document.getElementById("modelSelect");
+            
+            yearSelect.innerHTML = '<option value="">-- 請選擇年份 --</option>';
+            modelSelect.innerHTML = '<option value="">-- 請先選擇年份 --</option>';
+            modelSelect.disabled = true;
+            
+            hideCarInfo();
+
+            if (brand) {
+                yearSelect.disabled = false;
+                for (let year in carDatabase[brand]) {
+                    let option = document.createElement("option");
+                    option.value = year;
+                    option.textContent = year;
+                    yearSelect.appendChild(option);
+                }
+            } else {
+                yearSelect.disabled = true;
+            }
         }
-    }
-</script>
 
+        // 更新型號選單
+        function updateModels() {
+            const brand = document.getElementById("brandSelect").value;
+            const year = document.getElementById("yearSelect").value;
+            const modelSelect = document.getElementById("modelSelect");
+            
+            modelSelect.innerHTML = '<option value="">-- 請選擇型號 --</option>';
+            hideCarInfo();
+
+            if (year) {
+                modelSelect.disabled = false;
+                const models = carDatabase[brand][year];
+                models.forEach((car, index) => {
+                    let option = document.createElement("option");
+                    option.value = index;
+                    option.textContent = car.name;
+                    modelSelect.appendChild(option);
+                });
+            } else {
+                modelSelect.disabled = true;
+            }
+        }
+
+        // 顯示車輛完整資訊
+        function showCarInfo() {
+            const brand = document.getElementById("brandSelect").value;
+            const year = document.getElementById("yearSelect").value;
+            const modelIndex = document.getElementById("modelSelect").value;
+            
+            const placeholder = document.getElementById("placeholderState");
+            const resultContainer = document.getElementById("resultContainer");
+
+            if (modelIndex !== "") {
+                const car = carDatabase[brand][year][modelIndex];
+                
+                // 填入資料
+                document.getElementById("carImage").src = car.image;
+                document.getElementById("carBadge").textContent = car.badge || "Performance";
+                document.getElementById("carTitle").textContent = `${brand} ${car.name}`;
+                document.getElementById("carYearTag").textContent = `${year}年款`;
+                
+                document.getElementById("carHp").textContent = car.hp;
+                document.getElementById("carZeroToHundred").textContent = car.zeroToHundred;
+                document.getElementById("carTopSpeed").textContent = car.topSpeed;
+                document.getElementById("carPrice").textContent = car.price;
+
+                document.getElementById("carEngine").textContent = car.engine;
+                document.getElementById("carTorque").textContent = car.torque;
+                document.getElementById("carFuel").textContent = car.fuel;
+
+                document.getElementById("carTransmission").textContent = car.transmission;
+                document.getElementById("carDrive").textContent = car.drive;
+                document.getElementById("carWeight").textContent = car.weight;
+                
+                document.getElementById("carDescription").textContent = car.description;
+
+                // 切換顯示狀態
+                placeholder.classList.add("hidden");
+                resultContainer.classList.remove("hidden");
+                resultContainer.classList.add("flex");
+            } else {
+                hideCarInfo();
+            }
+        }
+
+        // 隱藏規格區塊
+        function hideCarInfo() {
+            document.getElementById("placeholderState").classList.remove("hidden");
+            const resultContainer = document.getElementById("resultContainer");
+            resultContainer.classList.add("hidden");
+            resultContainer.classList.remove("flex");
+        }
+    </script>
 </body>
 </html>
+```
+
+---
+
+### 如何更新到你的 GitHub Pages 網站？
+
+1. 前往你的 GitHub 專案頁面：`https://github.com/RoySheep13/car-spec-finder`
+2. 點擊清單中的 **`index.html`**。
+3. 點擊右上角的 **鉛筆圖示 ✏️** (Edit this file)。
+4. 將原本的舊程式碼全部全選（Ctrl+A 或 Cmd+A）刪除，然後把上面這整段新的程式碼貼上去。
+5. 點擊右上的 **Commit changes...** 儲存。
+6. 等待約 1 分鐘後，重新整理你的網站：`https://RoySheep13.github.io/car-spec-finder/`！
+
+快去試試看最新的暗黑跑車風格與全功能車庫吧！如果有想再增加什麼功能（例如車款比較、搜尋欄或新車款），隨時告訴我！
