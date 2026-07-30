@@ -1,1 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QWER Fan Hub & Shared Gallery</title>
+  <style>
+    /* 全局樣式設定 */
+    :root {
+      --primary-color: #ff477e;
+      --secondary-color: #7209b7;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-color: #2b2d42;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* 頁首導覽列 */
+    header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 20px 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    header .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    header h1 { font-size: 1.8rem; font-weight: 800; }
+
+    .nav-links { display: flex; align-items: center; gap: 15px; }
+
+    .btn-nav {
+      color: white;
+      text-decoration: none;
+      background: rgba(255,255,255,0.2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    .btn-nav:hover { background: rgba(255,255,255,0.4); }
+
+    .lang-buttons button {
+      background: white;
+      border: none;
+      color: var(--secondary-color);
+      padding: 6px 12px;
+      margin-left: 3px;
+      border-radius: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-buttons button:hover, .lang-buttons button.active {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    /* 區塊標題 */
+    .section-title {
+      font-size: 1.6rem;
+      border-left: 5px solid var(--primary-color);
+      padding-left: 12px;
+      margin: 35px 0 20px 0;
+      color: var(--secondary-color);
+    }
+
+    /* 樂團簡介區塊 */
+    .intro-box {
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      font-size: 1.05rem;
+    }
+
+    /* QWER 成員卡片網格 */
+    .member-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .member-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      border: 1px solid #eee;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .member-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    /* 成員代號 Badge (Q, W, E, R) */
+    .key-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f72585, #7209b7);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .member-name {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: var(--text-color);
+    }
+
+    .member-role {
+      font-size: 0.85rem;
+      color: var(--primary-color);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .member-desc {
+      font-size: 0.92rem;
+      color: #555;
+    }
+
+    /* 圖片上傳區塊 */
+    .upload-box {
+      background: #fff;
+      border: 2px dashed var(--primary-color);
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .upload-box input[type="file"] { display: none; }
+    
+    .btn-upload-select {
+      background: #f8f9fa;
+      border: 1px solid #ccc;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-block;
+      margin-right: 10px;
+    }
+
+    .btn-upload-submit {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* 共享相簿網格 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .gallery-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽區 -->
+  <header>
+    <div class="container nav-container">
+      <h1 id="ui-header-title">QWER Fan Hub</h1>
+      <div class="nav-links">
+        <!-- 跨目錄連結回車子專區 -->
+        <a href="../trucks/index.html" class="btn-nav" id="ui-back-link">← 返回車子介紹頁</a>        <!-- 四語切換按鈕 -->
+        <div class="lang-buttons">
+          <button onclick="setLanguage('zh')" id="btn-zh" class="active">ZH</button>
+          <button onclick="setLanguage('en')" id="btn-en">EN</button>
+          <button onclick="setLanguage('ko')" id="btn-ko">KO</button>
+          <button onclick="setLanguage('ja')" id="btn-ja">JA</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. 樂團簡介區塊 -->
+    <h2 class="section-title" id="ui-title-intro">樂團簡介</h2>
+    <div class="intro-box" id="band-intro">
+      <!-- JS 動態寫入內容 -->
+    </div>
+
+    <!-- 2. 成員介紹區塊 -->
+    <h2 class="section-title" id="ui-title-members">成員資料</h2>
+    <div class="member-grid" id="member-cards-container">
+      <!-- JS 動態生成 4 位成員卡片 -->
+    </div>
+
+    <!-- 3. 上傳相簿區塊 -->
+    <h2 class="section-title" id="ui-title-upload">社群相簿</h2>
+    <div class="upload-box">
+      <h3 id="ui-upload-heading" style="margin-bottom: 15px;">📸 分享你的 QWER 現場 / 應援照片</h3>
+      <label for="photoInput" class="btn-upload-select" id="ui-select-file-btn">選擇照片檔案</label>
+      <input type="file" id="photoInput" accept="image/*" onchange="updateFileName()">
+      <span id="fileNameDisplay" style="font-size: 0.9rem; color: #666; margin-right: 10px;">尚未選擇檔案</span>
+      <button class="btn-upload-submit" onclick="uploadPhoto()" id="ui-upload-btn">上傳照片</button>
+    </div>
+
+    <!-- 4. 照片展示網格 -->
+    <h3 style="margin-top: 25px; color: #555;" id="ui-title-gallery">全民共享照片</h3>
+    <div id="gallery" class="gallery-grid">
+      <!-- 上傳的照片會在這裡顯示預覽 -->
+    </div>
+
+  </main>
+
+  <script>
+    // 多國語言資料庫 (i18n Database)
+    const i18n = {
+      zh: {
+        headerTitle: "QWER 粉絲俱樂部",
+        backLink: "← 返回車子介紹頁",
+        introTitle: "樂團簡介",
+        membersTitle: "成員資料 (Members)",
+        uploadTitle: "社群相簿",
+        uploadHeading: "📸 分享你的 QWER 現場 / 應援照片",
+        selectFileBtn: "選擇照片檔案",
+        noFileChosen: "尚未選擇檔案",
+        uploadBtn: "上傳照片",
+        galleryTitle: "全民共享照片",
+        alertNoFile: "請先選擇一張照片！",
+        alertUploaded: "照片已於本地預覽成功！若要讓「其他使用者」也看到，需串接 Firebase 後端資料庫。",
+        bandDesc: "QWER 是於 2023 年出道的韓國四人女子搖滾樂團，團名源自韓服遊戲（如《英雄聯盟》）中最常用的四個技能按鍵 Q、W、E、R。由著名企劃團隊打造，成員包含鼓手 Chodan、貝斯手 Magenta、吉他/鍵盤手 Hina 以及主唱 Siyeon。憑藉〈Discord〉與〈고민중독 (T.B.H)〉等熱門單曲廣受喜愛。",
+        members: [
+          { key: "Q", name: "Chodan (쵸단)", role: "Leader / Drums / Sub Vocal", desc: "負責 Q 鍵。隊長兼鼓手，擁有深厚的音樂與打擊樂背景，節奏感極佳且充滿打擊爆發力。" },
+          { key: "W", name: "Magenta (마젠타)", role: "Bass", desc: "負責 W 鍵。貝斯手，舞台表現力極佳，從零開始苦練貝斯，展現出驚人的成長與樂團凝聚力。" },
+          { key: "E", name: "Hina (히나)", role: "Guitar / Keyboard", desc: "負責 E 鍵。吉他手與鍵盤手，擁有精緻視覺效果與極高人氣，同時兼任電吉他與鍵盤演奏。" },
+          { key: "R", name: "Siyeon (이시연)", role: "Main Vocal / Guitar", desc: "負責 R 鍵。主唱與吉他手，曾為 NMB48 成員，擁有清亮且穿透力極強的高音演唱實力。" }
+        ]
+      },
+      en: {
+        headerTitle: "QWER Fan Hub",
+        backLink: "← Back to Trucks Page",
+        introTitle: "About QWER",
+        membersTitle: "Member Profiles",
+        uploadTitle: "Community Gallery",
+        uploadHeading: "📸 Share your QWER concert & fan photos",
+        selectFileBtn: "Choose Photo",
+        noFileChosen: "No file chosen",
+        uploadBtn: "Upload Photo",
+        galleryTitle: "Shared Photos",
+        alertNoFile: "Please select an image first!",
+        alertUploaded: "Photo previewed locally! Connecting to Firebase Cloud is required for other users to see it globally.",
+        bandDesc: "QWER is a 4-member South Korean girl rock band formed in 2023. The band's name is inspired by the primary skill keys Q, W, E, and R in PC gaming. The group consists of Chodan (Drums), Magenta (Bass), Hina (Guitar/Keyboard), and Siyeon (Main Vocal), capturing massive popularity with hit songs like 'Discord' and 'T.B.H'.",
+        members: [
+          { key: "Q", name: "Chodan", role: "Leader / Drums / Sub Vocal", desc: "Represents the Q key. Leader and drummer with a solid foundation in percussion, precise timing, and powerful dynamics." },
+          { key: "W", name: "Magenta", role: "Bass", desc: "Represents the W key. Bassist known for her charming stage charisma and passionate, rapid mastery of the bass guitar." },
+          { key: "E", name: "Hina", role: "Guitar / Keyboard", desc: "Represents the E key. Multi-instrumentalist handling both electric guitar and synthesizer with impressive visual presence." },
+          { key: "R", name: "Siyeon", role: "Main Vocal / Guitar", desc: "Represents the R key. Former NMB48 member bringing powerful, bright, and highly expressive main vocals to the band." }
+        ]
+      },
+      ko: {
+        headerTitle: "QWER 팬 허브",
+        backLink: "← 트럭 페이지로 돌아가기",
+        introTitle: "밴드 소개",
+        membersTitle: "멤버 프로필",
+        uploadTitle: "커뮤니티 갤러리",
+        uploadHeading: "📸 QWER 현장 및 응원 사진을 공유해주세요",
+        selectFileBtn: "사진 선택",
+        noFileChosen: "선택된 파일 없음",
+        uploadBtn: "사진 업로드",
+        galleryTitle: "공유 갤러리",
+        alertNoFile: "사진을 먼저 선택해주세요!",
+        alertUploaded: "로컬 로딩 성공! 다른 사람들과 실시간 공유하려면 Firebase 연동이 필요합니다.",
+        bandDesc: "QWER는 2023년에 데뷔한 대한민국 4인조 걸밴드로, 밴드명은 인기 PC 게임의 주요 스킬 키 Q, W, E, R에서 유래했습니다. 쵸단(드럼), 마젠타(베이스), 히나(기타/키보드), 시연(보컬)으로 구성되어 있으며, 'Discord', '고민중독' 등 다수의 히트곡으로 큰 사랑을 받고 있습니다.",
+        members: [
+          { key: "Q", name: "쵸단 (Chodan)", role: "Leader / Drums / Sub Vocal", desc: "Q 담당. 탄탄한 타악기 전공 경험과 탄탄한 리더십, 파워풀한 드럼 연주가 매력적인 리더." },
+          { key: "W", name: "마젠타 (Magenta)", role: "Bass", desc: "W 담당. 독보적인 무대 매너와 단기간 내 끈기 있는 노력으로 놀라운 성장을 보여준 베이시스트." },
+          { key: "E", name: "히나 (Hina)", role: "Guitar / Keyboard", desc: "E 담당. 화려한 비주얼과 함께 기타와 키보드를 자유자재로 넘나드는 멀티 악기 연주자." },
+          { key: "R", name: "시연 (Siyeon)", role: "Main Vocal / Guitar", desc: "R 담당. NMB48 출신으로 청량하고 폭발적인 가창력을 자랑하는 그룹의 메인 보컬." }
+        ]
+      },
+      ja: {
+        headerTitle: "QWER ファンハブ",
+        backLink: "← トラックページに戻る",
+        introTitle: "バンド紹介",
+        membersTitle: "メンバープロフィール",
+        uploadTitle: "コミュニティギャラリー",
+        uploadHeading: "📸 QWERのライブや応援写真を共有しよう",
+        selectFileBtn: "写真を選択",
+        noFileChosen: "ファイルが選択されていません",
+        uploadBtn: "画像をアップロード",
+        galleryTitle: "みんなの共有フォト",
+        alertNoFile: "画像ファイルを選択してください！",
+        alertUploaded: "ローカルプレビューに成功しました！他ユーザーと共有するにはFirebaseデータベースの連携が必要です。",
+        bandDesc: "QWERは2023年にデビューした韓国の4人組ガールズロックバンドです。バンド名はゲームの主要スキルキー「Q、W、E、R」に由来します。チョダン、マ젠タ、ヒナ、シヨンの4人で構成され、『Discord』や『T.B.H』などのヒット曲で注目を集めています。",
+        members: [
+          { key: "Q", name: "チョダン (Chodan)", role: "Leader / Drums / Sub Vocal", desc: "Qを担当。高いリズム感と力強いドラムプレイでバンドを引っ張るリーダー。" },
+          { key: "W", name: "マゼンタ (Magenta)", role: "Bass", desc: "Wを担当。豊かな表現力と絶え間ない努力で成長を遂げたベース担当。" },
+          { key: "E", name: "ヒナ (Hina)", role: "Guitar / Keyboard", desc: "Eを担当。圧倒的なビジュアルとギター＆キーボードをこなすマルチプレイヤー。" },
+          { key: "R", name: "シヨン (Siyeon)", role: "Main Vocal / Guitar", desc: "Rを担当。元NMB48のメンバーで、伸びやかで力強いハイトーンボイスを誇るメインボーカル。" }
+        ]
+      }
+    };
+
+    // 當前語言變數
+    let currentLang = 'zh';
+
+    // 切換語言主邏輯
+    function setLanguage(lang) {
+      currentLang = lang;
+      const data = i18n[lang];
+
+      // 更新按鈕 Active 狀態
+      document.querySelectorAll('.lang-buttons button').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`btn-${lang}`).classList.add('active');
+
+      // 更新介面靜態文字
+      document.getElementById('ui-header-title').innerText = data.headerTitle;
+      document.getElementById('ui-back-link').innerText = data.backLink;
+      document.getElementById('ui-title-intro').innerText = data.introTitle;
+      document.getElementById('ui-title-members').innerText = data.membersTitle;
+      document.getElementById('ui-title-upload').innerText = data.uploadTitle;
+      document.getElementById('ui-upload-heading').innerText = data.uploadHeading;
+      document.getElementById('ui-select-file-btn').innerText = data.selectFileBtn;
+      document.getElementById('ui-upload-btn').innerText = data.uploadBtn;
+      document.getElementById('ui-title-gallery').innerText = data.galleryTitle;
+      document.getElementById('band-intro').innerText = data.bandDesc;
+
+      // 重設檔案選擇顯示名稱
+      const fileInput = document.getElementById('photoInput');
+      if (fileInput.files.length === 0) {
+        document.getElementById('fileNameDisplay').innerText = data.noFileChosen;
+      }
+
+      // 動態渲染 4 位成員卡片
+      renderMemberCards(data.members);
+    }
+
+    // 渲染成員卡片 HTML
+    function renderMemberCards(members) {
+      const container = document.getElementById('member-cards-container');
+      container.innerHTML = ''; // 清空舊內容
+
+      members.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'member-card';
+        card.innerHTML = `
+          <div class="key-badge">${m.key}</div>
+          <div class="member-name">${m.name}</div>
+          <div class="member-role">${m.role}</div>
+          <div class="member-desc">${m.desc}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // 更新選取的檔案名稱顯示
+    function updateFileName() {
+      const fileInput = document.getElementById('photoInput');
+      const display = document.getElementById('fileNameDisplay');
+      if (fileInput.files.length > 0) {
+        display.innerText = fileInput.files[0].name;
+      } else {
+        display.innerText = i18n[currentLang].noFileChosen;
+      }
+    }
+
+    // 相簿上傳與預覽邏輯
+    function uploadPhoto() {
+      const fileInput = document.getElementById('photoInput');
+      const langData = i18n[currentLang];
+
+      if (fileInput.files.length === 0) {
+        alert(langData.alertNoFile);
+        return;
+      }
+      
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        const gallery = document.getElementById('gallery');
+        const card = document.createElement('div');
+        card.className = 'gallery-card';
+        card.innerHTML = `
+          <img src="${e.target.result}" alt="User Upload Photo">
+          <p style="font-size: 11px; color: #888; margin-top: 5px;">New Upload</p>
+        `;
+        gallery.prepend(card);
+      };
+      
+      reader.readAsDataURL(file);
+      alert(langData.alertUploaded);
+    }
+
+    // 頁面初次載入時預設顯示中文
+    window.onload = function() {
+      setLanguage('zh');
+    };
+  </script>
+</body>
+</html>
