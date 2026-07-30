@@ -48,7 +48,7 @@
 
     header h1 { font-size: 1.8rem; font-weight: 800; }
 
-    .nav-links { display: flex; align-items: center; gap: 15px; }
+    .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 
     .btn-nav {
       color: white;
@@ -61,12 +61,28 @@
     }
     .btn-nav:hover { background: rgba(255,255,255,0.4); }
 
+    .social-links {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-social {
+      color: #fff;
+      background: rgba(0,0,0,0.25);
+      padding: 5px 12px;
+      border-radius: 15px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+    .btn-social:hover { background: rgba(255,255,255,0.3); }
+
     .lang-buttons button {
       background: white;
       border: none;
       color: var(--secondary-color);
       padding: 6px 12px;
-      margin-left: 3px;
+      margin-left: 2px;
       border-radius: 15px;
       font-weight: bold;
       cursor: pointer;
@@ -95,7 +111,7 @@
       font-size: 1.05rem;
     }
 
-    /* QWER 成員卡片網格 */
+    /* 成員網格 */
     .member-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -112,13 +128,11 @@
       overflow: hidden;
       transition: transform 0.3s, box-shadow 0.3s;
     }
-
     .member-card:hover {
       transform: translateY(-5px);
       box-shadow: 0 8px 20px rgba(0,0,0,0.1);
     }
 
-    /* 成員代號 Badge (Q, W, E, R) */
     .key-badge {
       position: absolute;
       top: 15px;
@@ -136,13 +150,7 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
 
-    .member-name {
-      font-size: 1.3rem;
-      font-weight: bold;
-      margin-bottom: 5px;
-      color: var(--text-color);
-    }
-
+    .member-name { font-size: 1.3rem; font-weight: bold; margin-bottom: 5px; }
     .member-role {
       font-size: 0.85rem;
       color: var(--primary-color);
@@ -151,11 +159,50 @@
       letter-spacing: 0.5px;
       margin-bottom: 12px;
     }
+    .member-desc { font-size: 0.92rem; color: #555; }
 
-    .member-desc {
-      font-size: 0.92rem;
-      color: #555;
+    /* 音樂專輯網格 */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
     }
+    .album-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      border: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+    }
+    .album-tag {
+      font-size: 0.75rem;
+      background: var(--primary-color);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 10px;
+      display: inline-block;
+      width: fit-content;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    .album-title { font-size: 1.15rem; font-weight: bold; color: var(--secondary-color); margin-bottom: 4px; }
+    .album-date { font-size: 0.8rem; color: #888; margin-bottom: 10px; }
+    .album-tracks { font-size: 0.88rem; color: #444; background: #f8f9fa; padding: 10px; border-radius: 8px; margin-top: auto; }
+
+    /* 應援與粉絲文化區塊 */
+    .fandom-box {
+      background: linear-gradient(135deg, #fff0f5, #f3e8ff);
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid #ffccd5;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .fandom-card h3 { color: var(--secondary-color); font-size: 1.2rem; margin-bottom: 8px; }
+    .fandom-card p { font-size: 0.95rem; color: #444; }
 
     /* 圖片上傳區塊 */
     .upload-box {
@@ -202,6 +249,11 @@
       border-radius: 8px;
       padding: 10px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .gallery-card:hover {
+      transform: scale(1.02);
     }
 
     .gallery-card img {
@@ -210,6 +262,44 @@
       object-fit: cover;
       border-radius: 6px;
     }
+
+    /* 📸 Lightbox 圖片放大檢視器 */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.88);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+    .lightbox-modal.active {
+      display: flex;
+    }
+    .lightbox-img {
+      max-width: 90%;
+      max-height: 85vh;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      object-fit: contain;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      color: #fff;
+      font-size: 38px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.2s;
+    }
+    .lightbox-close:hover { color: var(--primary-color); }
   </style>
 </head>
 <body>
@@ -218,9 +308,16 @@
   <header>
     <div class="container nav-container">
       <h1 id="ui-header-title">QWER Fan Hub</h1>
+      
       <div class="nav-links">
         <a href="../index.html" class="btn-nav">返回總首頁</a>
         <a href="../trucks/index.html" class="btn-nav" id="ui-back-link">← 前往車子介紹頁</a>
+
+        <!-- 社群速聯 -->
+        <div class="social-links">
+          <a href="https://www.youtube.com/@QWER_Band" target="_blank" class="btn-social">YouTube</a>
+          <a href="https://www.instagram.com/qwerband_official/" target="_blank" class="btn-social">IG</a>
+        </div>
         
         <div class="lang-buttons">
           <button onclick="setLanguage('zh')" id="btn-zh" class="active">ZH</button>
@@ -242,7 +339,24 @@
     <h2 class="section-title" id="ui-title-members">成員資料</h2>
     <div class="member-grid" id="member-cards-container"></div>
 
-    <!-- 3. 上傳相簿區塊 -->
+    <!-- 3. 音樂作品專輯區塊 -->
+    <h2 class="section-title" id="ui-title-disco">音樂作品 (Discography)</h2>
+    <div class="album-grid" id="album-cards-container"></div>
+
+    <!-- 4. 粉絲文化與應援棒資訊 -->
+    <h2 class="section-title" id="ui-title-fandom">粉絲文化 & 應援資訊</h2>
+    <div class="fandom-box">
+      <div class="fandom-card">
+        <h3 id="ui-fandom-name-title">🦀 官方粉絲名稱：바위게 (Bawige / 石蟹)</h3>
+        <p id="ui-fandom-name-desc">QWER 的官方粉絲名為「石蟹」。象徵著堅硬、默默陪伴，並且在舞台下給予樂團最強大力量與後盾的粉絲們！</p>
+      </div>
+      <div class="fandom-card">
+        <h3 id="ui-lightstick-title">💡 官方應援棒 (Official Lightstick)</h3>
+        <p id="ui-lightstick-desc">設計融入了 QWER 象徵性的搖滾能量與 Q, W, E, R 四位成員色彩，是參與 Live 現場、音樂節與演唱會不可或缺的應援神器！</p>
+      </div>
+    </div>
+
+    <!-- 5. 上傳相簿區塊 -->
     <h2 class="section-title" id="ui-title-upload">社群相簿</h2>
     <div class="upload-box">
       <h3 id="ui-upload-heading" style="margin-bottom: 15px;">📸 分享你的 QWER 現場 / 應援照片</h3>
@@ -252,15 +366,21 @@
       <button class="btn-upload-submit" onclick="uploadPhoto()" id="ui-upload-btn">上傳照片</button>
     </div>
 
-    <!-- 4. 照片展示網格 -->
-    <h3 style="margin-top: 25px; color: #555;" id="ui-title-gallery">全民共享照片</h3>
+    <!-- 6. 照片展示網格 -->
+    <h3 style="margin-top: 25px; color: #555;" id="ui-title-gallery">全民共享照片 (點擊照片可放大查看)</h3>
     <div id="gallery" class="gallery-grid">
       <!-- Firebase 雲端照片會即時同步顯示在這裡 -->
     </div>
 
   </main>
 
-  <!-- 介面多語系控制腳本 -->
+  <!-- 📸 Lightbox 全螢幕放大檢視視窗 -->
+  <div id="lightbox" class="lightbox-modal" onclick="closeLightbox(event)">
+    <span class="lightbox-close" onclick="closeLightbox(event)">&times;</span>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="Enlarged Photo">
+  </div>
+
+  <!-- 多語系與介面邏輯 -->
   <script>
     const i18n = {
       zh: {
@@ -268,19 +388,31 @@
         backLink: "← 返回車子介紹頁",
         introTitle: "樂團簡介",
         membersTitle: "成員資料 (Members)",
+        discoTitle: "音樂作品 (Discography)",
+        fandomTitle: "粉絲文化 & 應援資訊",
+        fandomNameTitle: "🦀 官方粉絲名稱：바위게 (Bawige / 石蟹)",
+        fandomNameDesc: "QWER 的官方粉絲名為「石蟹」。象徵著堅硬、默默陪伴，並且在舞台下給予樂團最強大力量與後盾的粉絲們！",
+        lightstickTitle: "💡 官方應援棒 (Official Lightstick)",
+        lightstickDesc: "設計融入了 QWER 象徵性的搖滾能量與 Q, W, E, R 四位成員色彩，是參與 Live 現場、音樂節與演唱會不可或缺的熱血裝備！",
         uploadTitle: "社群相簿",
         uploadHeading: "📸 分享你的 QWER 現場 / 應援照片",
         selectFileBtn: "選擇照片檔案 (可複選)",
         noFileChosen: "尚未選擇檔案",
         uploadBtn: "上傳照片",
-        galleryTitle: "全民共享照片",
+        galleryTitle: "全民共享照片 (點擊照片可放大查看)",
         alertNoFile: "請先選擇照片！",
         bandDesc: "QWER 是於 2023 年出道的韓國四人女子搖滾樂團，團名源自韓服遊戲（如《英雄聯盟》）中最常用的四個技能按鍵 Q、W、E、R。由鼓手 Chodan、貝斯手 Magenta、吉他/鍵盤手 Hina 以及主唱 Siyeon 組成。憑藉〈Discord〉與〈고민중독 (T.B.H)〉等熱門單曲廣受喜愛。",
         members: [
-          { key: "Q", name: "Chodan (쵸단)", role: "Leader / Drums / Sub Vocal", desc: "負責 Q 鍵。隊長兼鼓手，擁有深厚的音樂與打擊樂背景，節奏感極佳且充滿打擊爆發力。" },
-          { key: "W", name: "Magenta (마젠타)", role: "Bass", desc: "負責 W 鍵。貝斯手，舞台表現力極佳，從零開始苦練貝斯，展現出驚人的成長與樂團凝聚力。" },
-          { key: "E", name: "Hina (히나)", role: "Guitar / Keyboard", desc: "負責 E 鍵。吉他手與鍵盤手，擁有精緻視覺效果與極高人氣，同時兼任電吉他與鍵盤演奏。" },
+          { key: "Q", name: "Chodan (쵸단)", role: "Leader / Drums / Sub Vocal", desc: "負責 Q 鍵。隊長兼鼓手，擁有深厚的打擊樂與爵士鼓背景，節奏感極佳且打擊爆發力十足。" },
+          { key: "W", name: "Magenta (마젠타)", role: "Bass", desc: "負責 W 鍵。貝斯手，舞台魅力驚人，從零開始苦練貝斯，展現出強大的成長與凝聚力。" },
+          { key: "E", name: "Hina (히나)", role: "Guitar / Keyboard", desc: "負責 E 鍵。雙修吉他手與鍵盤手，擁有極高人氣與精緻視覺，為樂團增添豐富音樂層次。" },
           { key: "R", name: "Siyeon (이시연)", role: "Main Vocal / Guitar", desc: "負責 R 鍵。主唱與吉他手，曾為 NMB48 成員，擁有清亮且穿透力極強的高音演唱實力。" }
+        ],
+        albums: [
+          { type: "1st Single Album", title: "Harmony from Discord", date: "2023.10.18", tracks: "主打歌：Discord / Secret Diary" },
+          { type: "1st Mini Album", title: "MANITO", date: "2024.04.01", tracks: "主打歌：고민중독 (T.B.H) / Soda / Free-D" },
+          { type: "2nd Mini Album", title: "Algorithm's Blossom", date: "2024.09.23", tracks: "主打歌：내 이름 맑음 (My Name is Malguem) / Fake Idol" },
+          { type: "3rd Mini Album", title: "Mini Album Vol.3", date: "2025 Release", tracks: "收錄最新熱門單曲與搖滾力作" }
         ]
       },
       en: {
@@ -288,19 +420,31 @@
         backLink: "← Back to Trucks Page",
         introTitle: "About QWER",
         membersTitle: "Member Profiles",
+        discoTitle: "Discography",
+        fandomTitle: "Fandom & Lightstick",
+        fandomNameTitle: "🦀 Official Fandom: 바위게 (Bawige / Rock Crab)",
+        fandomNameDesc: "The official fandom name 'Bawige' symbolizes solid, unwavering support from fans who back up QWER at every stage!",
+        lightstickTitle: "💡 Official Lightstick",
+        lightstickDesc: "Featuring QWER's signature rock vibe and member color palette, it's the ultimate gear for live concerts and festivals!",
         uploadTitle: "Community Gallery",
         uploadHeading: "📸 Share your QWER concert & fan photos",
         selectFileBtn: "Choose Photos (Multiple)",
         noFileChosen: "No file chosen",
         uploadBtn: "Upload Photos",
-        galleryTitle: "Shared Photos",
+        galleryTitle: "Shared Gallery (Click photo to enlarge)",
         alertNoFile: "Please select photos first!",
         bandDesc: "QWER is a 4-member South Korean girl rock band formed in 2023. Consisting of Chodan, Magenta, Hina, and Siyeon.",
         members: [
           { key: "Q", name: "Chodan", role: "Leader / Drums / Sub Vocal", desc: "Represents the Q key. Leader and drummer with precise timing and powerful dynamics." },
           { key: "W", name: "Magenta", role: "Bass", desc: "Represents the W key. Bassist known for her charming stage charisma and passionate growth." },
-          { key: "E", name: "Hina", role: "Guitar / Keyboard", desc: "Represents the E key. Multi-instrumentalist handling both electric guitar and synthesizer." },
+          { key: "E", name: "Hina", role: "Guitar / Keyboard", desc: "Represents the E key. Multi-instrumentalist handling electric guitar and synthesizer." },
           { key: "R", name: "Siyeon", role: "Main Vocal / Guitar", desc: "Represents the R key. Former NMB48 member bringing powerful, bright main vocals." }
+        ],
+        albums: [
+          { type: "1st Single Album", title: "Harmony from Discord", date: "2023.10.18", tracks: "Title: Discord / Secret Diary" },
+          { type: "1st Mini Album", title: "MANITO", date: "2024.04.01", tracks: "Title: T.B.H (고민중독) / Soda" },
+          { type: "2nd Mini Album", title: "Algorithm's Blossom", date: "2024.09.23", tracks: "Title: My Name is Malguem / Fake Idol" },
+          { type: "3rd Mini Album", title: "Mini Album Vol.3", date: "2025 Release", tracks: "Featuring latest hit singles and tracks" }
         ]
       },
       ko: {
@@ -308,19 +452,31 @@
         backLink: "← 트럭 페이지로 돌아가기",
         introTitle: "밴드 소개",
         membersTitle: "멤버 프로필",
+        discoTitle: "디스코그래피 (음반)",
+        fandomTitle: "팬덤 & 응원봉",
+        fandomNameTitle: "🦀 공식 팬덤명: 바위게 (Bawige)",
+        fandomNameDesc: "QWER의 공식 팬덤 '바위게'는 든든하고 단단하게 밴드의 곁을 지키며 응원하는 팬들을 의미합니다!",
+        lightstickTitle: "💡 공식 응원봉 (Official Lightstick)",
+        lightstickDesc: "Q, W, E, R 멤버별 컬러와 록 에너지 감성을 담은 라이브 콘서트 및 페스티벌 필수 아이템!",
         uploadTitle: "커뮤니티 갤러리",
         uploadHeading: "📸 QWER 현장 및 응원 사진을 공유해주세요",
-        selectFileBtn: "사진 선택 (다중 선택 가능)",
+        selectFileBtn: "사진 선택 (다중 가능)",
         noFileChosen: "선택된 파일 없음",
         uploadBtn: "사진 업로드",
-        galleryTitle: "공유 갤러리",
+        galleryTitle: "공유 갤러리 (사진을 클릭하면 확대됩니다)",
         alertNoFile: "사진을 먼저 선택해주세요!",
         bandDesc: "QWER는 2023년에 데뷔한 대한민국 4인조 걸밴드로, 쵸단, 마젠타, 히나, 시연으로 구성되어 있습니다.",
         members: [
           { key: "Q", name: "쵸단 (Chodan)", role: "Leader / Drums / Sub Vocal", desc: "Q 담당. 탄탄한 타악기 전공 경험과 파워풀한 드럼 연주가 매력적인 리더." },
-          { key: "W", name: "마젠타 (Magenta)", role: "Bass", desc: "W 담당. 독보적인 무대 매너와 단기간 내 놀라운 성장을 보여준 베이시스트." },
+          { key: "W", name: "마젠타 (Magenta)", role: "Bass", desc: "W 담당. 독보적인 무대 매너와 놀라운 성장을 보여준 베이시스트." },
           { key: "E", name: "히나 (Hina)", role: "Guitar / Keyboard", desc: "E 담당. 기타와 키보드를 자유자재로 넘나드는 멀티 악기 연주자." },
           { key: "R", name: "시연 (Siyeon)", role: "Main Vocal / Guitar", desc: "R 담당. NMB48 출신으로 청량하고 폭발적인 가창력을 자랑하는 메인 보컬." }
+        ],
+        albums: [
+          { type: "1st Single Album", title: "Harmony from Discord", date: "2023.10.18", tracks: "타이틀곡: Discord / Secret Diary" },
+          { type: "1st Mini Album", title: "MANITO", date: "2024.04.01", tracks: "타이틀곡: 고민중독 / Soda" },
+          { type: "2nd Mini Album", title: "Algorithm's Blossom", date: "2024.09.23", tracks: "타이틀곡: 내 이름 맑음 / 가짜 아이돌" },
+          { type: "3rd Mini Album", title: "Mini Album Vol.3", date: "2025 발매", tracks: "최신 히트 싱글 및 수록곡" }
         ]
       },
       ja: {
@@ -328,19 +484,31 @@
         backLink: "← トラックページに戻る",
         introTitle: "バンド紹介",
         membersTitle: "メンバープロフィール",
+        discoTitle: "ディスコグラフィー",
+        fandomTitle: "ファンダム＆ペンライト",
+        fandomNameTitle: "🦀 公式ファン名：바위게 (Bawige / イワガニ)",
+        fandomNameDesc: "公式ファンネーム「Bawige」は、固い絆でバンドを力強く支えるファンを象徴しています！",
+        lightstickTitle: "💡 公式ペンライト (Official Lightstick)",
+        lightstickDesc: "Q, W, E, R のテーマカラーとロック精神が詰まったライブやフェス必携の公式ペンライト！",
         uploadTitle: "コミュニティギャラリー",
         uploadHeading: "📸 QWERのライブや応援写真を共有しよう",
         selectFileBtn: "写真を選択 (複数可)",
         noFileChosen: "ファイルが選択されていません",
         uploadBtn: "画像をアップロード",
-        galleryTitle: "みんなの共有フォト",
+        galleryTitle: "みんなの共有フォト (クリックで拡大)",
         alertNoFile: "画像ファイルを選択してください！",
         bandDesc: "QWERは2023年にデビューした韓国の4人組ガールズロックバンドです。",
         members: [
-          { key: "Q", name: "チョダン (Chodan)", role: "Leader / Drums / Sub Vocal", desc: "Qを担当。高いリズム感と力強いドラムプレイでバンドを引っ張るリーダー。" },
+          { key: "Q", name: "チョダン (Chodan)", role: "Leader / Drums / Sub Vocal", desc: "Qを担当。高いリズム感と力強いドラムプレイで引っ張るリーダー。" },
           { key: "W", name: "マゼンタ (Magenta)", role: "Bass", desc: "Wを担当。豊かな表現力と努力で成長を遂げたベース担当。" },
-          { key: "E", name: "ヒナ (Hina)", role: "Guitar / Keyboard", desc: "Eを担当。ギター＆キーボードをこなすマルチプレイヤー。" },
-          { key: "R", name: "シヨン (Siyeon)", role: "Main Vocal / Guitar", desc: "Rを担当。元NMB48のメンバーでハイトーンボイスを誇るメインボーカル。" }
+          { key: "E", name: "ヒ나 (Hina)", role: "Guitar / Keyboard", desc: "Eを担当。ギター＆キーボードをこなすマルチプレイヤー。" },
+          { key: "R", name: "シヨン (Siyeon)", role: "Main Vocal / Guitar", desc: "Rを担当。元NMB48のメンバーでハ이트ーンボイスを誇るメインボーカル。" }
+        ],
+        albums: [
+          { type: "1st Single Album", title: "Harmony from Discord", date: "2023.10.18", tracks: "タイトル曲：Discord" },
+          { type: "1st Mini Album", title: "MANITO", date: "2024.04.01", tracks: "タイトル曲：T.B.H (悩みの毒)" },
+          { type: "2nd Mini Album", title: "Algorithm's Blossom", date: "2024.09.23", tracks: "タイトル曲：My Name is Malguem" },
+          { type: "3rd Mini Album", title: "Mini Album Vol.3", date: "2025 Release", tracks: "最新ヒット曲多数収録" }
         ]
       }
     };
@@ -358,6 +526,12 @@
       document.getElementById('ui-back-link').innerText = data.backLink;
       document.getElementById('ui-title-intro').innerText = data.introTitle;
       document.getElementById('ui-title-members').innerText = data.membersTitle;
+      document.getElementById('ui-title-disco').innerText = data.discoTitle;
+      document.getElementById('ui-title-fandom').innerText = data.fandomTitle;
+      document.getElementById('ui-fandom-name-title').innerText = data.fandomNameTitle;
+      document.getElementById('ui-fandom-name-desc').innerText = data.fandomNameDesc;
+      document.getElementById('ui-lightstick-title').innerText = data.lightstickTitle;
+      document.getElementById('ui-lightstick-desc').innerText = data.lightstickDesc;
       document.getElementById('ui-title-upload').innerText = data.uploadTitle;
       document.getElementById('ui-upload-heading').innerText = data.uploadHeading;
       document.getElementById('ui-select-file-btn').innerText = data.selectFileBtn;
@@ -371,6 +545,7 @@
       }
 
       renderMemberCards(data.members);
+      renderAlbumCards(data.albums);
     };
 
     function renderMemberCards(members) {
@@ -389,6 +564,22 @@
       });
     }
 
+    function renderAlbumCards(albums) {
+      const container = document.getElementById('album-cards-container');
+      container.innerHTML = '';
+      albums.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'album-card';
+        card.innerHTML = `
+          <span class="album-tag">${a.type}</span>
+          <div class="album-title">${a.title}</div>
+          <div class="album-date">${a.date}</div>
+          <div class="album-tracks">${a.tracks}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
     window.updateFileName = function() {
       const fileInput = document.getElementById('photoInput');
       const display = document.getElementById('fileNameDisplay');
@@ -398,6 +589,20 @@
         display.innerText = `已選擇 ${fileInput.files.length} 張照片`;
       } else {
         display.innerText = i18n[currentLang].noFileChosen;
+      }
+    };
+
+    /* 📸 Lightbox 開啟與關閉邏輯 */
+    window.openLightbox = function(imgUrl) {
+      const modal = document.getElementById('lightbox');
+      const modalImg = document.getElementById('lightbox-img');
+      modalImg.src = imgUrl;
+      modal.classList.add('active');
+    };
+
+    window.closeLightbox = function(event) {
+      if (event.target.id === 'lightbox' || event.target.className === 'lightbox-close') {
+        document.getElementById('lightbox').classList.remove('active');
       }
     };
 
@@ -411,7 +616,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    // 填入專屬的金鑰設定
     const firebaseConfig = {
       apiKey: "AIzaSyCDzq7amQBKhQ9hPFNhOPE1pCpbrTusVX8",
       authDomain: "qwer-fan-hub.firebaseapp.com",
@@ -425,8 +629,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // 圖片自動壓縮函數
-    function compressImage(file, maxWidth = 800, quality = 0.7) {
+    // 圖片自動壓縮函數 (縮放至最大寬度 900px)
+    function compressImage(file, maxWidth = 900, quality = 0.75) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.readAsDataURL(file);
@@ -474,7 +678,7 @@
             createdAt: new Date()
           });
         }
-        alert("照片成功上傳到雲端！電腦和其他人的手機現在都看得到了！");
+        alert("照片成功上傳到雲端！");
         fileInput.value = "";
         document.getElementById('fileNameDisplay').innerText = i18n[currentLang].noFileChosen;
       } catch (err) {
@@ -486,7 +690,7 @@
       }
     };
 
-    // 即時同步資料庫（只要有人上傳，所有人畫面自動跳出照片）
+    // 即時同步資料庫並綁定圖片點擊放大事件
     const q = query(collection(db, "photos"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
       const gallery = document.getElementById('gallery');
@@ -495,6 +699,7 @@
         const data = doc.data();
         const card = document.createElement('div');
         card.className = 'gallery-card';
+        card.onclick = () => window.openLightbox(data.url);
         card.innerHTML = `<img src="${data.url}" alt="Shared Photo" loading="lazy">`;
         gallery.appendChild(card);
       });
