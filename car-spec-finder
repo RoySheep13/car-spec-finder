@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>車輛規格查詢小工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #eef2f7;
+            border-left: 5px solid #007bff;
+            border-radius: 4px;
+            display: none;
+        }
+        .result-box h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .result-box p {
+            margin: 8px 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>車輛規格即時查詢</h2>
+    
+    <!-- 品牌選擇 -->
+    <div class="form-group">
+        <label for="brandSelect">選擇品牌：</label>
+        <select id="brandSelect" onchange="updateYears()">
+            <option value="">-- 請選擇品牌 --</option>
+        </select>
+    </div>
+
+    <!-- 年份選擇 -->
+    <div class="form-group">
+        <label for="yearSelect">選擇年份：</label>
+        <select id="yearSelect" onchange="updateModels()" disabled>
+            <option value="">-- 請先選擇品牌 --</option>
+        </select>
+    </div>
+
+    <!-- 型號選擇 -->
+    <div class="form-group">
+        <label for="modelSelect">選擇型號：</label>
+        <select id="modelSelect" onchange="showCarInfo()" disabled>
+            <option value="">-- 請先選擇年份 --</option>
+        </select>
+    </div>
+
+    <!-- 結果顯示區 -->
+    <div id="resultBox" class="result-box">
+        <h3 id="carTitle">車輛詳細資訊</h3>
+        <p><strong>引擎型式：</strong> <span id="carEngine"></span></p>
+        <p><strong>最大馬力：</strong> <span id="carHp"></span></p>
+        <p><strong>變速箱：</strong> <span id="carTransmission"></span></p>
+        <p><strong>驅動方式：</strong> <span id="carDrive"></span></p>
+    </div>
+</div>
+
+<script>
+    // 模擬車輛資料庫
+    const carDatabase = {
+        "Ford": {
+            "2024": [
+                {
+                    name: "Mustang GT 5.0",
+                    engine: "5.0L V8 自然進氣",
+                    hp: "486 ps",
+                    transmission: "10速手自排",
+                    drive: "後輪驅動 (RWD)"
+                },
+                {
+                    name: "Ranger Raptor",
+                    engine: "3.0L V6 雙渦輪增壓汽油",
+                    hp: "292 ps",
+                    transmission: "10速手自排",
+                    drive: "智慧型四輪驅動 (4WD)"
+                }
+            ]
+        },
+        "Nissan": {
+            "2024": [
+                {
+                    name: "GT-R R35 NISMO",
+                    engine: "3.8L V6 雙渦輪增壓",
+                    hp: "600 ps",
+                    transmission: "6速雙離合器半自動",
+                    drive: "ATTESA E-TS 四輪驅動"
+                }
+            ]
+        }
+    };
+
+    // 初始化品牌選單
+    window.onload = function() {
+        const brandSelect = document.getElementById("brandSelect");
+        for (let brand in carDatabase) {
+            let option = document.createElement("option");
+            option.value = brand;
+            option.textContent = brand;
+            brandSelect.appendChild(option);
+        }
+    };
+
+    // 更新年份選單
+    function updateYears() {
+        const brand = document.getElementById("brandSelect").value;
+        const yearSelect = document.getElementById("yearSelect");
+        const modelSelect = document.getElementById("modelSelect");
+        
+        yearSelect.innerHTML = '<option value="">-- 請選擇年份 --</option>';
+        modelSelect.innerHTML = '<option value="">-- 請先選擇年份 --</option>';
+        modelSelect.disabled = true;
+        document.getElementById("resultBox").style.display = "none";
+
+        if (brand) {
+            yearSelect.disabled = false;
+            for (let year in carDatabase[brand]) {
+                let option = document.createElement("option");
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+        } else {
+            yearSelect.disabled = true;
+        }
+    }
+
+    // 更新型號選單
+    function updateModels() {
+        const brand = document.getElementById("brandSelect").value;
+        const year = document.getElementById("yearSelect").value;
+        const modelSelect = document.getElementById("modelSelect");
+        
+        modelSelect.innerHTML = '<option value="">-- 請選擇型號 --</option>';
+        document.getElementById("resultBox").style.display = "none";
+
+        if (year) {
+            modelSelect.disabled = false;
+            const models = carDatabase[brand][year];
+            models.forEach((car, index) => {
+                let option = document.createElement("option");
+                option.value = index; // 用索引值對應陣列
+                option.textContent = car.name;
+                modelSelect.appendChild(option);
+            });
+        } else {
+            modelSelect.disabled = true;
+        }
+    }
+
+    // 顯示車輛資訊
+    function showCarInfo() {
+        const brand = document.getElementById("brandSelect").value;
+        const year = document.getElementById("yearSelect").value;
+        const modelIndex = document.getElementById("modelSelect").value;
+        const resultBox = document.getElementById("resultBox");
+
+        if (modelIndex !== "") {
+            const car = carDatabase[brand][year][modelIndex];
+            
+            document.getElementById("carTitle").textContent = `${brand} ${year} ${car.name}`;
+            document.getElementById("carEngine").textContent = car.engine;
+            document.getElementById("carHp").textContent = car.hp;
+            document.getElementById("carTransmission").textContent = car.transmission;
+            document.getElementById("carDrive").textContent = car.drive;
+
+            resultBox.style.display = "block";
+        } else {
+            resultBox.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
