@@ -219,8 +219,13 @@
     <div class="container nav-container">
       <h1 id="ui-header-title">QWER Fan Hub</h1>
       <div class="nav-links">
-        <!-- 跨目錄連結回車子專區 -->
-        <a href="../trucks/index.html" class="btn-nav" id="ui-back-link">← 返回車子介紹頁</a>        <!-- 四語切換按鈕 -->
+        <!-- 跳出 qwer 資料夾，回到總首頁 -->
+        <a href="../index.html" class="btn-nav">返回總首頁</a>
+        
+        <!-- 跳出 qwer 資料夾，進入 trucks 資料夾 -->
+        <a href="../trucks/index.html" class="btn-nav" id="ui-back-link">← 前往車子介紹頁</a>
+        
+        <!-- 多語系按鈕保留 -->
         <div class="lang-buttons">
           <button onclick="setLanguage('zh')" id="btn-zh" class="active">ZH</button>
           <button onclick="setLanguage('en')" id="btn-en">EN</button>
