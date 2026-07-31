@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>315的屁眼基地</title>
+  <title>315的秘密基地 🤫</title>
   <style>
     :root {
       --bg-dark: #0f172a;
       --card-bg: #1e293b;
       --primary: #3b82f6;
       --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.25);
       --text: #f8fafc;
       --text-dim: #94a3b8;
     }
@@ -105,7 +106,7 @@
     .btn-exit:hover { background: rgba(255,255,255,0.3); }
 
     .container {
-      max-width: 1000px;
+      max-width: 1050px;
       margin: 20px auto;
       padding: 0 15px;
       display: grid;
@@ -119,23 +120,23 @@
 
     .card {
       background: var(--card-bg);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.08);
       display: flex;
       flex-direction: column;
     }
 
-    .card-title { font-size: 1.2rem; margin-bottom: 15px; color: #60a5fa; }
+    .card-title { font-size: 1.2rem; margin-bottom: 15px; color: #60a5fa; font-weight: bold; }
 
     /* 💬 聊天室 */
     .chat-messages {
-      height: 380px;
+      height: 420px;
       overflow-y: auto;
       background: #0b1329;
-      border-radius: 8px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -152,14 +153,15 @@
     .msg-group.me .msg-item { background: var(--primary); border-bottom-right-radius: 2px; }
 
     .msg-item.recalled, .media-recalled {
-      background: rgba(255, 255, 255, 0.05) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
       color: var(--text-dim);
       font-style: italic;
       border: 1px dashed #475569;
-      padding: 15px;
+      padding: 12px;
       text-align: center;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.85rem;
+      width: 100%;
     }
 
     .msg-header {
@@ -205,11 +207,11 @@
     .chat-input-box input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 14px; border-radius: 8px; outline: none; }
     .btn-send { background: var(--primary); color: white; border: none; padding: 0 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-    /* 📸 媒體牆 */
+    /* 📸 QWER 風格媒體牆 */
     .upload-section {
       background: #0f172a;
-      padding: 15px;
-      border-radius: 8px;
+      padding: 14px;
+      border-radius: 12px;
       text-align: center;
       margin-bottom: 15px;
       border: 2px dashed #334155;
@@ -220,18 +222,20 @@
       background: #334155;
       color: #fff;
       padding: 8px 15px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 0.88rem;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      transition: background 0.2s;
     }
+    .file-select-label:hover { background: #475569; }
 
     .btn-upload {
       background: var(--accent);
       color: white;
       border: none;
       padding: 8px 16px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
       margin-left: 8px;
@@ -254,33 +258,65 @@
       transition: width 0.2s;
     }
 
+    /* 媒體畫廊與網格延伸設計 */
     .media-gallery {
-      height: 380px;
+      height: 420px;
       overflow-y: auto;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
       gap: 12px;
+      padding-right: 4px;
     }
 
     .media-card {
       background: #0f172a;
-      border-radius: 8px;
+      border-radius: 12px;
       overflow: hidden;
-      border: 1px solid #334155;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
       position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
     }
 
-    .media-card img, .media-card video {
+    .media-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px var(--accent-glow);
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .media-thumb-box {
       width: 100%;
-      height: 110px;
-      object-fit: cover;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
       background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .media-card img:hover {
+      transform: scale(1.06);
+    }
+
+    .media-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .video-status-box {
-      height: 110px;
+      width: 100%;
+      aspect-ratio: 4 / 3;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -292,13 +328,14 @@
     }
 
     .media-meta {
-      padding: 6px 8px;
+      padding: 8px;
       font-size: 0.72rem;
       color: var(--text-dim);
       background: #1e293b;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.05);
     }
 
     .btn-recall-media {
@@ -310,8 +347,47 @@
     }
     .btn-recall-media:hover { color: #f87171; text-decoration: underline; }
 
+    /* 🔍 照片燈箱 (Lightbox Modal) */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .lightbox-content {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      object-fit: contain;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      color: #f8fafc;
+      font-size: 32px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.2s;
+    }
+    .lightbox-close:hover { color: #a78bfa; }
+
     @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.95); }
+      from { opacity: 0; transform: scale(0.97); }
       to { opacity: 1; transform: scale(1); }
     }
   </style>
@@ -321,17 +397,17 @@
   <!-- 1. 歡迎 / 登入頁面 -->
   <div id="welcomeView">
     <div class="welcome-card">
-      <h1>315的屁眼基地</h1>
+      <h1>🤫 315的秘密基地</h1>
       <p>請輸入你的名字或暱稱，即可解鎖即時聊天室與照片影片共享區！</p>
       <input type="text" id="inputName" placeholder="例如：阿傑 / 小明" onkeypress="if(event.key==='Enter') enterSecretBase()">
-      <button class="btn-enter-base" onclick="enterSecretBase()">🚀 進入 315 屁眼基地</button>
+      <button class="btn-enter-base" onclick="enterSecretBase()">🚀 進入 315 秘密基地</button>
     </div>
   </div>
 
   <!-- 2. 基地內部頁面 -->
   <div id="baseView">
     <header>
-      <h1>315的屁眼基地</h1>
+      <h1>🤫 315的秘密基地</h1>
       <div class="user-info">
         <span id="displayUserName" style="font-size: 0.9rem; color: #a5b4fc;">👤 未登入</span>
         <button class="btn-exit" onclick="exitSecretBase()">切換名字 / 離開</button>
@@ -342,7 +418,7 @@
     <div class="container">
       <!-- 💬 聊天室 -->
       <div class="card">
-        <div class="card-title">💬 即時聊天室</div>
+        <div class="card-title">💬 基地即時聊天室</div>
         <div class="chat-messages" id="chatBox"></div>
         <div class="typing-status" id="typingStatus"></div>
 
@@ -376,6 +452,12 @@
         <div class="media-gallery" id="mediaGallery"></div>
       </div>
     </div>
+  </div>
+
+  <!-- 🔍 大圖放大燈箱 -->
+  <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img id="lightboxImg" class="lightbox-content" src="" alt="Enlarged Photo" onclick="event.stopPropagation()">
   </div>
 
   <!-- Firebase JavaScript 邏輯 -->
@@ -422,6 +504,18 @@
       const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
       return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
     }
+
+    // --- 🔍 燈箱 (Lightbox) 邏輯 ---
+    window.openLightbox = function(url) {
+      const modal = document.getElementById('lightboxModal');
+      const img = document.getElementById('lightboxImg');
+      img.src = url;
+      modal.style.display = 'flex';
+    };
+
+    window.closeLightbox = function() {
+      document.getElementById('lightboxModal').style.display = 'none';
+    };
 
     // --- 💬 聊天室邏輯 ---
     window.handleTypingInput = function() {
@@ -516,7 +610,6 @@
       document.getElementById('fileText').innerText = fileInput.files.length > 0 ? `已選擇：${fileInput.files[0].name}` : "尚未選擇檔案";
     };
 
-    // 🗑️ 收回媒體（照片/影片）
     window.recallMedia = async function(docId) {
       if (!confirm("確定要收回這個媒體檔案嗎？")) return;
       try {
@@ -541,11 +634,9 @@
 
       try {
         if (isVideo) {
-          // 🎥 影片切片：加大單片至 700KB，大幅降低請求數
           const CHUNK_SIZE = 700 * 1024;
           const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
 
-          // 1. 建立主影片紀錄（預設 isReady: false，防止還沒傳完就讀取）
           btn.innerText = "準備上傳中...";
           const mediaDocRef = await addDoc(collection(db, "secret315_media"), {
             sender: currentUser,
@@ -558,7 +649,6 @@
             createdAt: new Date()
           });
 
-          // 2. 循環分片上傳
           for (let i = 0; i < totalChunks; i++) {
             const start = i * CHUNK_SIZE;
             const end = Math.min(file.size, start + CHUNK_SIZE);
@@ -576,14 +666,12 @@
             btn.innerText = `上傳中 ${percent}%...`;
           }
 
-          // 3. 上傳完畢，更新狀態為已就緒 (isReady: true)
           await updateDoc(doc(db, "secret315_media", mediaDocRef.id), { isReady: true });
 
         } else {
-          // 🖼️ 照片：自動壓縮上傳
           btn.innerText = "壓縮照片中...";
           progressBar.style.width = '50%';
-          const dataUrl = await compressImage(file, 1024, 0.7);
+          const dataUrl = await compressImage(file, 1200, 0.75);
 
           btn.innerText = "上傳中...";
           await addDoc(collection(db, "secret315_media"), {
@@ -609,7 +697,6 @@
       }
     };
 
-    // 🧩 拼接重組切片影片
     async function loadAndStitchVideo(mediaId, mimeType, container) {
       try {
         const chunksQuery = query(collection(db, `secret315_media/${mediaId}/chunks`), orderBy("index", "asc"));
@@ -636,7 +723,6 @@
       }
     }
 
-    // 二進位 ArrayBuffer 與 Base64 高效轉換工具
     function arrayBufferToBase64(buffer) {
       let binary = '';
       const bytes = new Uint8Array(buffer);
@@ -655,7 +741,7 @@
       return bytes;
     }
 
-    function compressImage(file, maxWidth = 1024, quality = 0.7) {
+    function compressImage(file, maxWidth = 1200, quality = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.readAsDataURL(file);
@@ -693,30 +779,26 @@
         card.className = 'media-card';
 
         if (data.isRecalled) {
-          // 已收回媒體
           card.innerHTML = `<div class="media-recalled">🚫 ${data.sender} 已收回此媒體</div>`;
         } else {
-          // 正常媒體內容
           const mediaContainer = document.createElement('div');
+          mediaContainer.className = 'media-thumb-box';
 
           if (data.isVideo) {
             if (data.isChunked && !data.isReady) {
-              // 上傳中提示
               mediaContainer.innerHTML = `<div class="video-status-box">⏳ 影片處理傳輸中...</div>`;
             } else if (data.isChunked && data.isReady) {
-              // 已就緒，自動拼接載入
               mediaContainer.innerHTML = `<div class="video-status-box">⏳ 載入影片中...</div>`;
               loadAndStitchVideo(docId, data.mimeType, mediaContainer);
             } else {
               mediaContainer.innerHTML = `<video src="${data.url}" controls></video>`;
             }
           } else {
-            mediaContainer.innerHTML = `<img src="${data.url}" alt="Shared Photo" onclick="window.open('${data.url}')">`;
+            mediaContainer.innerHTML = `<img src="${data.url}" alt="Shared Photo" onclick="openLightbox('${data.url}')">`;
           }
 
           card.appendChild(mediaContainer);
 
-          // 底部資訊欄與收回按鈕
           const metaDiv = document.createElement('div');
           metaDiv.className = 'media-meta';
           let recallBtnHtml = isMe ? `<button class="btn-recall-media" onclick="recallMedia('${docId}')">🗑️ 收回</button>` : '';
