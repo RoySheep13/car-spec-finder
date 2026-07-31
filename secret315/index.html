@@ -44,18 +44,8 @@
       animation: fadeIn 0.5s ease-in-out;
     }
 
-    .welcome-card h1 {
-      font-size: 2rem;
-      color: #a78bfa;
-      margin-bottom: 10px;
-    }
-
-    .welcome-card p {
-      color: var(--text-dim);
-      font-size: 0.95rem;
-      margin-bottom: 25px;
-      line-height: 1.5;
-    }
+    .welcome-card h1 { font-size: 2rem; color: #a78bfa; margin-bottom: 10px; }
+    .welcome-card p { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 25px; line-height: 1.5; }
 
     .welcome-card input {
       width: 100%;
@@ -86,10 +76,7 @@
     .btn-enter-base:hover { transform: translateY(-2px); }
 
     /* 2. 基地內部畫面 */
-    #baseView {
-      display: none;
-      padding-bottom: 40px;
-    }
+    #baseView { display: none; padding-bottom: 40px; }
 
     header {
       background: linear-gradient(135deg, #1e1b4b, #311b92);
@@ -104,7 +91,6 @@
     }
 
     header h1 { font-size: 1.4rem; color: #fff; }
-
     .user-info { display: flex; align-items: center; gap: 12px; }
 
     .btn-exit {
@@ -141,11 +127,7 @@
       flex-direction: column;
     }
 
-    .card-title {
-      font-size: 1.2rem;
-      margin-bottom: 15px;
-      color: #60a5fa;
-    }
+    .card-title { font-size: 1.2rem; margin-bottom: 15px; color: #60a5fa; }
 
     /* 💬 聊天室 */
     .chat-messages {
@@ -165,21 +147,19 @@
     .msg-group.me { align-self: flex-end; }
     .msg-group.other { align-self: flex-start; }
 
-    .msg-item {
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      word-break: break-word;
-    }
-
+    .msg-item { padding: 8px 12px; border-radius: 12px; font-size: 0.92rem; word-break: break-word; }
     .msg-group.other .msg-item { background: #334155; border-bottom-left-radius: 2px; }
     .msg-group.me .msg-item { background: var(--primary); border-bottom-right-radius: 2px; }
 
-    .msg-item.recalled {
+    .msg-item.recalled, .media-recalled {
       background: rgba(255, 255, 255, 0.05) !important;
       color: var(--text-dim);
       font-style: italic;
       border: 1px dashed #475569;
+      padding: 15px;
+      text-align: center;
+      border-radius: 8px;
+      font-size: 0.85rem;
     }
 
     .msg-header {
@@ -225,7 +205,7 @@
     .chat-input-box input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 14px; border-radius: 8px; outline: none; }
     .btn-send { background: var(--primary); color: white; border: none; padding: 0 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-    /* 📸 媒體牆與進度條 */
+    /* 📸 媒體牆 */
     .upload-section {
       background: #0f172a;
       padding: 15px;
@@ -289,6 +269,7 @@
       border: 1px solid #334155;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
     .media-card img, .media-card video {
@@ -298,12 +279,36 @@
       background: #000;
     }
 
+    .video-status-box {
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      color: #a78bfa;
+      font-size: 0.75rem;
+      padding: 10px;
+      text-align: center;
+    }
+
     .media-meta {
-      padding: 6px;
+      padding: 6px 8px;
       font-size: 0.72rem;
       color: var(--text-dim);
       background: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+
+    .btn-recall-media {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 0.72rem;
+    }
+    .btn-recall-media:hover { color: #f87171; text-decoration: underline; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: scale(0.95); }
@@ -364,7 +369,6 @@
           <span id="fileText" style="font-size:0.8rem; color: var(--text-dim); display:block; margin-bottom:8px;">尚未選擇檔案</span>
           <button class="btn-upload" onclick="uploadMedia()" id="btnUploadMedia">上傳分享</button>
           
-          <!-- 上傳進度條 -->
           <div class="progress-bar-container" id="progressBarBox">
             <div class="progress-bar" id="progressBar"></div>
           </div>
@@ -395,7 +399,7 @@
     let activeReply = null;
     let typingTimer = null;
 
-    // 進入與離開秘密基地
+    // 進入與離開基地
     window.enterSecretBase = function() {
       const nameVal = document.getElementById('inputName').value.trim();
       if (!nameVal) { alert("請輸入名字才能進入喔！"); return; }
@@ -506,10 +510,20 @@
       if (isAtBottom) chatBox.scrollTop = chatBox.scrollHeight;
     });
 
-    // --- 📸 媒體切片上傳與拼接重組邏輯 ---
+    // --- 📸 媒體上傳、切片、重組與收回邏輯 ---
     window.updateFileText = function() {
       const fileInput = document.getElementById('mediaInput');
       document.getElementById('fileText').innerText = fileInput.files.length > 0 ? `已選擇：${fileInput.files[0].name}` : "尚未選擇檔案";
+    };
+
+    // 🗑️ 收回媒體（照片/影片）
+    window.recallMedia = async function(docId) {
+      if (!confirm("確定要收回這個媒體檔案嗎？")) return;
+      try {
+        await updateDoc(doc(db, "secret315_media", docId), { isRecalled: true, url: "" });
+      } catch (err) {
+        console.error("收回媒體失敗：", err);
+      }
     };
 
     window.uploadMedia = async function() {
@@ -522,50 +536,51 @@
       const progressBox = document.getElementById('progressBarBox');
       const progressBar = document.getElementById('progressBar');
 
-      if (isVideo && file.size > 20 * 1024 * 1024) {
-        alert("影片大小請控制在 20MB 以內，上傳會比較順暢喔！");
-        return;
-      }
-
       btn.disabled = true;
       progressBox.style.display = 'block';
 
       try {
         if (isVideo) {
-          // 🎥 影片：切片分段上傳 (500KB 每塊)
-          const CHUNK_SIZE = 500 * 1024;
+          // 🎥 影片切片：加大單片至 700KB，大幅降低請求數
+          const CHUNK_SIZE = 700 * 1024;
           const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
 
-          // 1. 建立主影片卡片紀錄
-          btn.innerText = "建立影片資訊...";
+          // 1. 建立主影片紀錄（預設 isReady: false，防止還沒傳完就讀取）
+          btn.innerText = "準備上傳中...";
           const mediaDocRef = await addDoc(collection(db, "secret315_media"), {
             sender: currentUser,
             isVideo: true,
             isChunked: true,
+            isReady: false,
+            mimeType: file.type || 'video/mp4',
             totalChunks: totalChunks,
+            isRecalled: false,
             createdAt: new Date()
           });
 
-          // 2. 循環分片上傳子集合 (Sub-collection)
+          // 2. 循環分片上傳
           for (let i = 0; i < totalChunks; i++) {
             const start = i * CHUNK_SIZE;
             const end = Math.min(file.size, start + CHUNK_SIZE);
             const chunkBlob = file.slice(start, end);
-            const base64Chunk = await blobToBase64(chunkBlob);
+            const arrayBuffer = await chunkBlob.arrayBuffer();
+            const base64Chunk = arrayBufferToBase64(arrayBuffer);
 
             await addDoc(collection(db, `secret315_media/${mediaDocRef.id}/chunks`), {
               index: i,
               data: base64Chunk
             });
 
-            // 更新進度條
             const percent = Math.round(((i + 1) / totalChunks) * 100);
             progressBar.style.width = `${percent}%`;
             btn.innerText = `上傳中 ${percent}%...`;
           }
 
+          // 3. 上傳完畢，更新狀態為已就緒 (isReady: true)
+          await updateDoc(doc(db, "secret315_media", mediaDocRef.id), { isReady: true });
+
         } else {
-          // 🖼️ 照片：自動壓縮為輕量圖片上傳
+          // 🖼️ 照片：自動壓縮上傳
           btn.innerText = "壓縮照片中...";
           progressBar.style.width = '50%';
           const dataUrl = await compressImage(file, 1024, 0.7);
@@ -575,17 +590,18 @@
             sender: currentUser,
             url: dataUrl,
             isVideo: false,
+            isRecalled: false,
             createdAt: new Date()
           });
           progressBar.style.width = '100%';
         }
 
-        alert("上傳分享成功！");
+        alert("上傳成功！");
         fileInput.value = "";
         document.getElementById('fileText').innerText = "尚未選擇檔案";
       } catch (err) {
         console.error("上傳失敗：", err);
-        alert("上傳失敗，請試試看較小的檔案！");
+        alert("上傳失敗，請再試一次！");
       } finally {
         btn.innerText = "上傳分享";
         btn.disabled = false;
@@ -593,8 +609,8 @@
       }
     };
 
-    // 🧩 下載所有切片並拼還原影片
-    async function loadAndStitchVideo(mediaId, videoElement) {
+    // 🧩 拼接重組切片影片
+    async function loadAndStitchVideo(mediaId, mimeType, container) {
       try {
         const chunksQuery = query(collection(db, `secret315_media/${mediaId}/chunks`), orderBy("index", "asc"));
         const snapshot = await getDocs(chunksQuery);
@@ -602,29 +618,41 @@
 
         snapshot.forEach(docSnap => {
           const base64Data = docSnap.data().data;
-          const byteCharacters = atob(base64Data.split(',')[1]);
-          const byteNumbers = new Array(byteCharacters.length);
-          for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-          }
-          blobParts.push(new Uint8Array(byteNumbers));
+          blobParts.push(base64ToUint8Array(base64Data));
         });
 
-        const fullBlob = new Blob(blobParts, { type: 'video/mp4' });
+        const fullBlob = new Blob(blobParts, { type: mimeType || 'video/mp4' });
         const videoUrl = URL.createObjectURL(fullBlob);
+
+        const videoElement = document.createElement('video');
         videoElement.src = videoUrl;
+        videoElement.controls = true;
+
+        container.innerHTML = '';
+        container.appendChild(videoElement);
       } catch (err) {
         console.error("影片拼組失敗：", err);
+        container.innerHTML = `<div class="video-status-box" style="color:#f87171;">❌ 載入失敗</div>`;
       }
     }
 
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(blob);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
-      });
+    // 二進位 ArrayBuffer 與 Base64 高效轉換工具
+    function arrayBufferToBase64(buffer) {
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return window.btoa(binary);
+    }
+
+    function base64ToUint8Array(base64) {
+      const binaryString = window.atob(base64);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
     }
 
     function compressImage(file, maxWidth = 1024, quality = 0.7) {
@@ -659,32 +687,45 @@
       snapshot.forEach(docSnap => {
         const data = docSnap.data();
         const docId = docSnap.id;
+        const isMe = data.sender === currentUser;
+        
         const card = document.createElement('div');
         card.className = 'media-card';
 
-        if (data.isVideo) {
-          const videoElement = document.createElement('video');
-          videoElement.controls = true;
+        if (data.isRecalled) {
+          // 已收回媒體
+          card.innerHTML = `<div class="media-recalled">🚫 ${data.sender} 已收回此媒體</div>`;
+        } else {
+          // 正常媒體內容
+          const mediaContainer = document.createElement('div');
 
-          if (data.isChunked) {
-            // 切片影片：執行自動重組
-            loadAndStitchVideo(docId, videoElement);
+          if (data.isVideo) {
+            if (data.isChunked && !data.isReady) {
+              // 上傳中提示
+              mediaContainer.innerHTML = `<div class="video-status-box">⏳ 影片處理傳輸中...</div>`;
+            } else if (data.isChunked && data.isReady) {
+              // 已就緒，自動拼接載入
+              mediaContainer.innerHTML = `<div class="video-status-box">⏳ 載入影片中...</div>`;
+              loadAndStitchVideo(docId, data.mimeType, mediaContainer);
+            } else {
+              mediaContainer.innerHTML = `<video src="${data.url}" controls></video>`;
+            }
           } else {
-            videoElement.src = data.url;
+            mediaContainer.innerHTML = `<img src="${data.url}" alt="Shared Photo" onclick="window.open('${data.url}')">`;
           }
 
-          card.appendChild(videoElement);
-        } else {
-          const imgElement = document.createElement('img');
-          imgElement.src = data.url;
-          imgElement.onclick = () => window.open(data.url);
-          card.appendChild(imgElement);
-        }
+          card.appendChild(mediaContainer);
 
-        const metaDiv = document.createElement('div');
-        metaDiv.className = 'media-meta';
-        metaDiv.innerHTML = `<div>👤 ${data.sender}</div><div style="font-size:0.68rem; color:#64748b;">${formatTime(data.createdAt)}</div>`;
-        card.appendChild(metaDiv);
+          // 底部資訊欄與收回按鈕
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'media-meta';
+          let recallBtnHtml = isMe ? `<button class="btn-recall-media" onclick="recallMedia('${docId}')">🗑️ 收回</button>` : '';
+          metaDiv.innerHTML = `
+            <div>👤 ${data.sender} <span style="font-size:0.65rem; color:#64748b; margin-left:4px;">${formatTime(data.createdAt)}</span></div>
+            ${recallBtnHtml}
+          `;
+          card.appendChild(metaDiv);
+        }
 
         gallery.appendChild(card);
       });
