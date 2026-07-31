@@ -20,10 +20,87 @@
       background-color: var(--bg-dark);
       color: var(--text);
       min-height: 100vh;
+    }
+
+    /* --------------------------------------
+       1. 歡迎 / 登入畫面 (Welcome Screen)
+    -------------------------------------- */
+    #welcomeView {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+    }
+
+    .welcome-card {
+      background: var(--card-bg);
+      border: 2px solid var(--accent);
+      padding: 40px 30px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    .welcome-card h1 {
+      font-size: 2rem;
+      color: #a78bfa;
+      margin-bottom: 10px;
+    }
+
+    .welcome-card p {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+
+    .welcome-card input {
+      width: 100%;
+      padding: 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #fff;
+      border-radius: 10px;
+      font-size: 1rem;
+      text-align: center;
+      margin-bottom: 20px;
+      outline: none;
+      transition: border 0.3s;
+    }
+    .welcome-card input:focus { border-color: var(--accent); }
+
+    /* 🚀 進入按鈕 */
+    .btn-enter-base {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-enter-base:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+    }
+
+    /* --------------------------------------
+       2. 基地內部畫面 (Secret Base Dashboard)
+    -------------------------------------- */
+    #baseView {
+      display: none; /* 預設隱藏，驗證後顯示 */
       padding-bottom: 40px;
     }
 
-    /* 頂部導覽列 */
     header {
       background: linear-gradient(135deg, #1e1b4b, #311b92);
       padding: 15px 20px;
@@ -36,15 +113,11 @@
       z-index: 100;
     }
 
-    header h1 { font-size: 1.5rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+    header h1 { font-size: 1.4rem; color: #fff; }
 
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .user-info { display: flex; align-items: center; gap: 12px; }
 
-    .btn-change-name {
+    .btn-exit {
       background: rgba(255,255,255,0.15);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.3);
@@ -52,16 +125,8 @@
       border-radius: 15px;
       font-size: 0.85rem;
       cursor: pointer;
-      transition: 0.2s;
     }
-    .btn-change-name:hover { background: rgba(255,255,255,0.3); }
-
-    .btn-back {
-      color: #a5b4fc;
-      text-decoration: none;
-      font-size: 0.9rem;
-    }
-    .btn-back:hover { text-decoration: underline; }
+    .btn-exit:hover { background: rgba(255,255,255,0.3); }
 
     .container {
       max-width: 1000px;
@@ -90,9 +155,6 @@
       font-size: 1.2rem;
       margin-bottom: 15px;
       color: #60a5fa;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     /* 💬 聊天室樣式 */
@@ -137,10 +199,7 @@
       gap: 10px;
     }
 
-    .chat-input-box {
-      display: flex;
-      gap: 8px;
-    }
+    .chat-input-box { display: flex; gap: 8px; }
 
     .chat-input-box input {
       flex: 1;
@@ -151,7 +210,6 @@
       border-radius: 8px;
       outline: none;
     }
-    .chat-input-box input:focus { border-color: var(--primary); }
 
     .btn-send {
       background: var(--primary);
@@ -161,11 +219,9 @@
       border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
-      transition: 0.2s;
     }
-    .btn-send:hover { background: #2563eb; }
 
-    /* 📸 媒體上傳與展示牆 */
+    /* 📸 媒體共享區 */
     .upload-section {
       background: #0f172a;
       padding: 15px;
@@ -203,7 +259,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 12px;
-      padding-right: 5px;
     }
 
     .media-card {
@@ -229,102 +284,59 @@
       background: #1e293b;
     }
 
-    /* 👤 名字輸入彈窗 (Modal) */
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(5px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-    }
-
-    .modal-content {
-      background: var(--card-bg);
-      padding: 30px;
-      border-radius: 12px;
-      width: 90%;
-      max-width: 400px;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      border: 1px solid var(--accent);
-    }
-
-    .modal-content h2 { margin-bottom: 10px; color: var(--accent); }
-    .modal-content p { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 20px; }
-
-    .modal-content input {
-      width: 100%;
-      padding: 12px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #fff;
-      border-radius: 8px;
-      margin-bottom: 15px;
-      text-align: center;
-      font-size: 1rem;
-    }
-
-    .modal-content button {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 1rem;
-      cursor: pointer;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
 <body>
 
-  <!-- 頂部導覽列 -->
-  <header>
-    <h1>🤫 315的秘密基地</h1>
-    <div class="user-info">
-      <span id="displayUserName" style="font-size: 0.9rem; color: #a5b4fc;">👤 未設定名字</span>
-      <button class="btn-change-name" onclick="promptNameModal()">修改姓名</button>
-      <a href="../index.html" class="btn-back">回首頁</a>
+  <!-- 1. 歡迎 / 進入頁面 (包含大按鈕) -->
+  <div id="welcomeView">
+    <div class="welcome-card">
+      <h1>🤫 315的秘密基地</h1>
+      <p>請輸入你的名字或暱稱，即可解鎖即時聊天室與照片影片共享區！</p>
+      
+      <input type="text" id="inputName" placeholder="例如：阿傑 / 小明" onkeypress="if(event.key==='Enter') enterSecretBase()">
+      
+      <button class="btn-enter-base" onclick="enterSecretBase()">🚀 進入 315 秘密基地</button>
     </div>
-  </header>
-
-  <div class="container">
-
-    <!-- 1. 💬 即時聊天室 -->
-    <div class="card">
-      <div class="card-title">💬 基地聊天室</div>
-      <div class="chat-messages" id="chatBox"></div>
-      <div class="chat-input-box">
-        <input type="text" id="msgInput" placeholder="說點什麼吧..." onkeypress="if(event.key==='Enter') sendChatMessage()">
-        <button class="btn-send" onclick="sendChatMessage()">發送</button>
-      </div>
-    </div>
-
-    <!-- 2. 📸 照片影片共享牆 -->
-    <div class="card">
-      <div class="card-title">📸 照片 & 影片共享牆</div>
-      <div class="upload-section">
-        <label for="mediaInput" class="file-select-label">選擇照片/影片</label>
-        <input type="file" id="mediaInput" accept="image/*,video/*" style="display:none;" onchange="updateFileText()">
-        <span id="fileText" style="font-size:0.8rem; color: var(--text-dim); display:block; margin-bottom:8px;">尚未選擇檔案</span>
-        <button class="btn-upload" onclick="uploadMedia()" id="btnUploadMedia">上傳分享</button>
-      </div>
-      <div class="media-gallery" id="mediaGallery"></div>
-    </div>
-
   </div>
 
-  <!-- 👤 姓名輸入 Modal 視窗 -->
-  <div class="modal-overlay" id="nameModal">
-    <div class="modal-content">
-      <h2>歡迎來到 315 秘密基地！</h2>
-      <p>請先輸入你的名字或暱稱，才能進入聊天與分享照片喔：</p>
-      <input type="text" id="inputName" placeholder="例如：阿傑 / 小明" onkeypress="if(event.key==='Enter') saveUserName()">
-      <button onclick="saveUserName()">開始進入基地 🚀</button>
+  <!-- 2. 基地內部頁面 (進入後解鎖) -->
+  <div id="baseView">
+    <header>
+      <h1>🤫 315的秘密基地</h1>
+      <div class="user-info">
+        <span id="displayUserName" style="font-size: 0.9rem; color: #a5b4fc;">👤 未登入</span>
+        <button class="btn-exit" onclick="exitSecretBase()">切換名字 / 離開</button>
+        <a href="../index.html" style="color:#a5b4fc; text-decoration:none; font-size:0.88rem;">回總首頁</a>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- 💬 聊天室 -->
+      <div class="card">
+        <div class="card-title">💬 基地即時聊天室</div>
+        <div class="chat-messages" id="chatBox"></div>
+        <div class="chat-input-box">
+          <input type="text" id="msgInput" placeholder="說點什麼吧..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+          <button class="btn-send" onclick="sendChatMessage()">發送</button>
+        </div>
+      </div>
+
+      <!-- 📸 媒體共享牆 -->
+      <div class="card">
+        <div class="card-title">📸 照片 & 影片共享牆</div>
+        <div class="upload-section">
+          <label for="mediaInput" class="file-select-label">選擇照片/影片</label>
+          <input type="file" id="mediaInput" accept="image/*,video/*" style="display:none;" onchange="updateFileText()">
+          <span id="fileText" style="font-size:0.8rem; color: var(--text-dim); display:block; margin-bottom:8px;">尚未選擇檔案</span>
+          <button class="btn-upload" onclick="uploadMedia()" id="btnUploadMedia">上傳分享</button>
+        </div>
+        <div class="media-gallery" id="mediaGallery"></div>
+      </div>
     </div>
   </div>
 
@@ -333,7 +345,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    // 使用 Firebase 設定
     const firebaseConfig = {
       apiKey: "AIzaSyCDzq7amQBKhQ9hPFNhOPE1pCpbrTusVX8",
       authDomain: "qwer-fan-hub.firebaseapp.com",
@@ -348,33 +359,32 @@
 
     let currentUser = localStorage.getItem('user_315_name') || "";
 
-    // 全域函式綁定
-    window.promptNameModal = function() {
-      document.getElementById('nameModal').style.display = 'flex';
-      document.getElementById('inputName').value = currentUser;
-    };
-
-    window.saveUserName = function() {
+    // 🚀 點擊「進入秘密基地」按鈕
+    window.enterSecretBase = function() {
       const nameVal = document.getElementById('inputName').value.trim();
       if (!nameVal) {
-        alert("請輸入名字！");
+        alert("請輸入名字才能進入喔！");
         return;
       }
       currentUser = nameVal;
       localStorage.setItem('user_315_name', currentUser);
+      
       document.getElementById('displayUserName').innerText = `👤 ${currentUser}`;
-      document.getElementById('nameModal').style.display = 'none';
+      document.getElementById('welcomeView').style.display = 'none';
+      document.getElementById('baseView').style.display = 'block';
     };
 
-    // 初始化檢查名字
+    // 🚪 離開或切換名字
+    window.exitSecretBase = function() {
+      document.getElementById('welcomeView').style.display = 'flex';
+      document.getElementById('baseView').style.display = 'none';
+    };
+
+    // 如果瀏覽器已有記憶名字，預先帶入輸入框
     if (currentUser) {
-      document.getElementById('displayUserName').innerText = `👤 ${currentUser}`;
-      document.getElementById('nameModal').style.display = 'none';
-    } else {
-      document.getElementById('nameModal').style.display = 'flex';
+      document.getElementById('inputName').value = currentUser;
     }
 
-    // 時間格式化
     function formatTime(timestamp) {
       if (!timestamp) return '剛才';
       const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
@@ -383,13 +393,11 @@
       return `${hh}:${mm}`;
     }
 
-    // --- 💬 聊天室功能 ---
+    // 💬 發送聊天訊息
     window.sendChatMessage = async function() {
-      if (!currentUser) { promptNameModal(); return; }
-
       const input = document.getElementById('msgInput');
       const text = input.value.trim();
-      if (!text) return;
+      if (!text || !currentUser) return;
 
       input.value = "";
       try {
@@ -399,11 +407,11 @@
           createdAt: new Date()
         });
       } catch (err) {
-        console.error("訊息發送失敗：", err);
+        console.error("發送失敗：", err);
       }
     };
 
-    // 即時監聽聊天訊息 (載入最新 50 條)
+    // 即時連線聊天室
     const chatQuery = query(collection(db, "secret315_chats"), orderBy("createdAt", "asc"), limit(50));
     onSnapshot(chatQuery, (snapshot) => {
       const chatBox = document.getElementById('chatBox');
@@ -426,7 +434,7 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     });
 
-    // --- 📸 媒體上傳功能 ---
+    // 📸 選擇檔案提示
     window.updateFileText = function() {
       const fileInput = document.getElementById('mediaInput');
       const textSpan = document.getElementById('fileText');
@@ -437,22 +445,16 @@
       }
     };
 
+    // 📸 上傳照片或影片
     window.uploadMedia = async function() {
-      if (!currentUser) { promptNameModal(); return; }
-
       const fileInput = document.getElementById('mediaInput');
       if (fileInput.files.length === 0) {
-        alert("請先選擇照片或影片檔案！");
+        alert("請先選擇照片或影片！");
         return;
       }
 
       const file = fileInput.files[0];
       const isVideo = file.type.startsWith('video/');
-
-      // 檔案大小提醒 (Base64 儲存限制於 1.5MB 內)
-      if (file.size > 2 * 1024 * 1024) {
-        alert("檔案稍大（超過 2MB），上傳可能會較慢或失敗，建議選擇較短的影片或壓縮後的照片！");
-      }
 
       const btn = document.getElementById('btnUploadMedia');
       btn.innerText = "上傳中...";
@@ -471,15 +473,14 @@
         fileInput.value = "";
         document.getElementById('fileText').innerText = "尚未選擇檔案";
       } catch (err) {
-        console.error("媒體上傳失敗：", err);
-        alert("上傳失敗，請選擇較小的檔案再試一次！");
+        console.error("上傳失敗：", err);
+        alert("上傳失敗，請選擇較小的檔案！");
       } finally {
         btn.innerText = "上傳分享";
         btn.disabled = false;
       }
     };
 
-    // 檔案轉 Base64
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -489,12 +490,11 @@
       });
     }
 
-    // 防止 XSS 注入
     function escapeHtml(text) {
       return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    // 即時監聽媒體庫 (最新 30 筆)
+    // 即時連線媒體庫
     const mediaQuery = query(collection(db, "secret315_media"), orderBy("createdAt", "desc"), limit(30));
     onSnapshot(mediaQuery, (snapshot) => {
       const gallery = document.getElementById('mediaGallery');
