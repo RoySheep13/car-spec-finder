@@ -81,12 +81,9 @@
       font-weight: bold;
       cursor: pointer;
       box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s;
     }
-    .btn-enter-base:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
-    }
+    .btn-enter-base:hover { transform: translateY(-2px); }
 
     /* 2. 基地內部畫面 */
     #baseView {
@@ -150,46 +147,126 @@
       color: #60a5fa;
     }
 
-    /* 💬 聊天室 */
+    /* 💬 聊天室與歷史訊息滑動 */
     .chat-messages {
-      height: 350px;
+      height: 380px;
       overflow-y: auto;
       background: #0b1329;
       border-radius: 8px;
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 8px;
+      scroll-behavior: smooth;
     }
+
+    .msg-group {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+    }
+
+    .msg-group.me { align-self: flex-end; }
+    .msg-group.other { align-self: flex-start; }
 
     .msg-item {
-      max-width: 85%;
       padding: 8px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.92rem;
       word-break: break-word;
+      position: relative;
     }
 
-    .msg-item.other {
+    .msg-group.other .msg-item {
       background: #334155;
-      align-self: flex-start;
       border-bottom-left-radius: 2px;
     }
 
-    .msg-item.me {
+    .msg-group.me .msg-item {
       background: var(--primary);
-      align-self: flex-end;
       border-bottom-right-radius: 2px;
+    }
+
+    .msg-item.recalled {
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: var(--text-dim);
+      font-style: italic;
+      border: 1px dashed #475569;
     }
 
     .msg-header {
       font-size: 0.75rem;
       color: var(--text-dim);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    /* ↩️ IG 引用回覆區塊 */
+    .reply-quote {
+      background: rgba(0, 0, 0, 0.25);
+      border-left: 3px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .reply-quote .reply-user {
+      font-weight: bold;
+      color: #a78bfa;
+      font-size: 0.75rem;
+    }
+
+    /* 訊息操作按鈕（回覆 / 收回） */
+    .msg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.72rem;
+    }
+
+    .msg-group.me .msg-actions { justify-content: flex-end; }
+
+    .btn-action {
+      color: var(--text-dim);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 0.72rem;
+    }
+    .btn-action:hover { color: #fff; text-decoration: underline; }
+
+    /* ✍️ 正在輸入提示器 */
+    .typing-status {
+      height: 20px;
+      font-size: 0.8rem;
+      color: #a78bfa;
+      font-style: italic;
+      margin-bottom: 6px;
+      padding-left: 5px;
+    }
+
+    /* ↩️ 回覆預覽列 (輸入框上方) */
+    .reply-preview-bar {
+      background: #1e293b;
+      border-left: 3px solid var(--accent);
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .reply-preview-bar .cancel-reply {
+      cursor: pointer;
+      color: var(--text-dim);
+      font-weight: bold;
     }
 
     .chat-input-box { display: flex; gap: 8px; }
@@ -247,7 +324,7 @@
     }
 
     .media-gallery {
-      height: 350px;
+      height: 380px;
       overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -313,9 +390,24 @@
       <!-- 💬 聊天室 -->
       <div class="card">
         <div class="card-title">💬 基地即時聊天室</div>
+        
+        <!-- 訊息列表 (可向上滑動看歷史紀錄) -->
         <div class="chat-messages" id="chatBox"></div>
+
+        <!-- ✍️ 正在輸入中狀態提示 -->
+        <div class="typing-status" id="typingStatus"></div>
+
+        <!-- ↩️ IG 模式回覆預覽條 -->
+        <div class="reply-preview-bar" id="replyBar" style="display: none;">
+          <div>
+            回覆 <span id="replyTargetUser" style="color:#a78bfa; font-weight:bold;"></span>：
+            <span id="replyTargetText" style="color:#cbd5e1;"></span>
+          </div>
+          <span class="cancel-reply" onclick="cancelReply()">✕</span>
+        </div>
+
         <div class="chat-input-box">
-          <input type="text" id="msgInput" placeholder="說點什麼吧..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+          <input type="text" id="msgInput" placeholder="說點什麼吧..." oninput="handleTypingInput()" onkeypress="if(event.key==='Enter') sendChatMessage()">
           <button class="btn-send" onclick="sendChatMessage()">發送</button>
         </div>
       </div>
@@ -337,7 +429,7 @@
   <!-- Firebase JavaScript 邏輯 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, doc, setDoc, query, orderBy, onSnapshot, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCDzq7amQBKhQ9hPFNhOPE1pCpbrTusVX8",
@@ -352,8 +444,10 @@
     const db = getFirestore(app);
 
     let currentUser = localStorage.getItem('user_315_name') || "";
+    let activeReply = null; // 紀錄目前引用的回覆訊息
+    let typingTimer = null;
 
-    // 🚀 點擊「進入秘密基地」按鈕
+    // 🚀 進入秘密基地
     window.enterSecretBase = function() {
       const nameVal = document.getElementById('inputName').value.trim();
       if (!nameVal) {
@@ -386,48 +480,165 @@
       return `${hh}:${mm}`;
     }
 
-    // 💬 發送聊天訊息
+    // --- ✍️ 正在輸入中 (Typing Indicator) ---
+    window.handleTypingInput = function() {
+      if (!currentUser) return;
+
+      // 廣播自己在輸入中
+      setDoc(doc(db, "secret315_typing", currentUser), {
+        sender: currentUser,
+        isTyping: true,
+        updatedAt: Date.now()
+      });
+
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        setDoc(doc(db, "secret315_typing", currentUser), {
+          sender: currentUser,
+          isTyping: false,
+          updatedAt: Date.now()
+        });
+      }, 2500);
+    };
+
+    // 即時監聽其他人是否在輸入
+    onSnapshot(collection(db, "secret315_typing"), (snapshot) => {
+      const typers = [];
+      const now = Date.now();
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        if (data.sender !== currentUser && data.isTyping && (now - data.updatedAt < 3500)) {
+          typers.push(data.sender);
+        }
+      });
+
+      const typingStatusDiv = document.getElementById('typingStatus');
+      if (typers.length > 0) {
+        typingStatusDiv.innerText = `✍️ ${typers.join(', ')} 正在輸入訊息...`;
+      } else {
+        typingStatusDiv.innerText = '';
+      }
+    });
+
+    // --- ↩️ 回覆訊息選取 ---
+    window.setReply = function(sender, text) {
+      activeReply = { sender, text };
+      document.getElementById('replyTargetUser').innerText = sender;
+      document.getElementById('replyTargetText').innerText = text.length > 20 ? text.substring(0, 20) + '...' : text;
+      document.getElementById('replyBar').style.display = 'flex';
+      document.getElementById('msgInput').focus();
+    };
+
+    window.cancelReply = function() {
+      activeReply = null;
+      document.getElementById('replyBar').style.display = 'none';
+    };
+
+    // --- 🗑️ 收回訊息功能 ---
+    window.recallMessage = async function(docId) {
+      if (!confirm("確定要收回這條訊息嗎？")) return;
+      try {
+        await updateDoc(doc(db, "secret315_chats", docId), {
+          isRecalled: true,
+          text: ""
+        });
+      } catch (err) {
+        console.error("收回失敗：", err);
+      }
+    };
+
+    // --- 💬 發送聊天訊息 ---
     window.sendChatMessage = async function() {
       const input = document.getElementById('msgInput');
       const text = input.value.trim();
       if (!text || !currentUser) return;
 
       input.value = "";
+      
+      // 清除輸入狀態
+      setDoc(doc(db, "secret315_typing", currentUser), { sender: currentUser, isTyping: false, updatedAt: Date.now() });
+
+      const msgPayload = {
+        sender: currentUser,
+        text: text,
+        createdAt: new Date(),
+        isRecalled: false,
+        replyTo: activeReply || null
+      };
+
+      cancelReply();
+
       try {
-        await addDoc(collection(db, "secret315_chats"), {
-          sender: currentUser,
-          text: text,
-          createdAt: new Date()
-        });
+        await addDoc(collection(db, "secret315_chats"), msgPayload);
       } catch (err) {
         console.error("發送失敗：", err);
       }
     };
 
-    // 即時連線聊天室
-    const chatQuery = query(collection(db, "secret315_chats"), orderBy("createdAt", "asc"), limit(50));
+    // 即時連線聊天室 (載入最新 100 條，支援順暢滾動歷史)
+    const chatQuery = query(collection(db, "secret315_chats"), orderBy("createdAt", "asc"), limit(100));
     onSnapshot(chatQuery, (snapshot) => {
       const chatBox = document.getElementById('chatBox');
+      const isAtBottom = chatBox.scrollHeight - chatBox.scrollTop <= chatBox.clientHeight + 80;
+
       chatBox.innerHTML = '';
-      snapshot.forEach(doc => {
-        const data = doc.data();
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        const docId = docSnap.id;
         const isMe = data.sender === currentUser;
         
-        const msgDiv = document.createElement('div');
-        msgDiv.className = `msg-item ${isMe ? 'me' : 'other'}`;
-        msgDiv.innerHTML = `
-          <div class="msg-header">
-            <span>${data.sender}</span>
-            <span>${formatTime(data.createdAt)}</span>
-          </div>
-          <div>${escapeHtml(data.text)}</div>
-        `;
-        chatBox.appendChild(msgDiv);
+        const groupDiv = document.createElement('div');
+        groupDiv.className = `msg-group ${isMe ? 'me' : 'other'}`;
+
+        let contentHtml = '';
+
+        if (data.isRecalled) {
+          // 已收回訊息顯示
+          contentHtml = `
+            <div class="msg-header"><span>${data.sender}</span><span>${formatTime(data.createdAt)}</span></div>
+            <div class="msg-item recalled">🚫 ${data.sender} 已收回訊息</div>
+          `;
+        } else {
+          // 正常訊息 (包含 IG 引言回覆)
+          let replyBlock = '';
+          if (data.replyTo) {
+            replyBlock = `
+              <div class="reply-quote">
+                <div class="reply-user">↩️ ${escapeHtml(data.replyTo.sender)}</div>
+                <div>${escapeHtml(data.replyTo.text)}</div>
+              </div>
+            `;
+          }
+
+          let actionButtons = `
+            <button class="btn-action" onclick="setReply('${escapeHtml(data.sender)}', '${escapeHtml(data.text)}')">↩️ 回覆</button>
+          `;
+
+          if (isMe) {
+            actionButtons += ` <button class="btn-action" onclick="recallMessage('${docId}')">🗑️ 收回</button>`;
+          }
+
+          contentHtml = `
+            <div class="msg-header"><span>${data.sender}</span><span>${formatTime(data.createdAt)}</span></div>
+            <div class="msg-item">
+              ${replyBlock}
+              <div>${escapeHtml(data.text)}</div>
+            </div>
+            <div class="msg-actions">${actionButtons}</div>
+          `;
+        }
+
+        groupDiv.innerHTML = contentHtml;
+        chatBox.appendChild(groupDiv);
       });
-      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // 如果原本就在底部，有新訊息時自動捲動到底部
+      if (isAtBottom) {
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
     });
 
-    // 📸 選擇檔案提示
+    // 📸 媒體選擇提示
     window.updateFileText = function() {
       const fileInput = document.getElementById('mediaInput');
       const textSpan = document.getElementById('fileText');
@@ -438,7 +649,7 @@
       }
     };
 
-    // 📸 上傳照片或短影片（含自動壓縮）
+    // 📸 上傳照片或短影片
     window.uploadMedia = async function() {
       const fileInput = document.getElementById('mediaInput');
       if (fileInput.files.length === 0) {
@@ -455,18 +666,15 @@
 
       try {
         let dataUrl = "";
-
         if (isVideo) {
-          // 影片受限於 Firestore 1MB 限制，大小需控制在 700KB 內
           if (file.size > 700 * 1024) {
-            alert("影片檔較大！因為資料庫限制，短影片大小請控制在 700KB 以內（約 2~3 秒短片）喔！");
+            alert("短影片大小請控制在 700KB 以內喔！");
             btn.innerText = "上傳分享";
             btn.disabled = false;
             return;
           }
           dataUrl = await fileToBase64(file);
         } else {
-          // 照片自動壓縮為 1024px，確保小於 400KB
           btn.innerText = "壓縮照片中...";
           dataUrl = await compressImage(file, 1024, 0.7);
         }
@@ -491,7 +699,6 @@
       }
     };
 
-    // 🖼️ 照片自動壓縮功能 (利用 Canvas)
     function compressImage(file, maxWidth = 1024, quality = 0.7) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -542,8 +749,8 @@
     onSnapshot(mediaQuery, (snapshot) => {
       const gallery = document.getElementById('mediaGallery');
       gallery.innerHTML = '';
-      snapshot.forEach(doc => {
-        const data = doc.data();
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
         const card = document.createElement('div');
         card.className = 'media-card';
 
