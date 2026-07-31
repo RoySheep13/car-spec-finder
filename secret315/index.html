@@ -147,7 +147,7 @@
       color: #60a5fa;
     }
 
-    /* 💬 聊天室與歷史訊息滑動 */
+    /* 💬 聊天室 */
     .chat-messages {
       height: 380px;
       overflow-y: auto;
@@ -161,12 +161,7 @@
       scroll-behavior: smooth;
     }
 
-    .msg-group {
-      display: flex;
-      flex-direction: column;
-      max-width: 85%;
-    }
-
+    .msg-group { display: flex; flex-direction: column; max-width: 85%; }
     .msg-group.me { align-self: flex-end; }
     .msg-group.other { align-self: flex-start; }
 
@@ -175,18 +170,10 @@
       border-radius: 12px;
       font-size: 0.92rem;
       word-break: break-word;
-      position: relative;
     }
 
-    .msg-group.other .msg-item {
-      background: #334155;
-      border-bottom-left-radius: 2px;
-    }
-
-    .msg-group.me .msg-item {
-      background: var(--primary);
-      border-bottom-right-radius: 2px;
-    }
+    .msg-group.other .msg-item { background: #334155; border-bottom-left-radius: 2px; }
+    .msg-group.me .msg-item { background: var(--primary); border-bottom-right-radius: 2px; }
 
     .msg-item.recalled {
       background: rgba(255, 255, 255, 0.05) !important;
@@ -204,7 +191,6 @@
       gap: 10px;
     }
 
-    /* ↩️ IG 引用回覆區塊 */
     .reply-quote {
       background: rgba(0, 0, 0, 0.25);
       border-left: 3px solid var(--accent);
@@ -215,42 +201,14 @@
       color: #cbd5e1;
     }
 
-    .reply-quote .reply-user {
-      font-weight: bold;
-      color: #a78bfa;
-      font-size: 0.75rem;
-    }
-
-    /* 訊息操作按鈕（回覆 / 收回） */
-    .msg-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-      font-size: 0.72rem;
-    }
-
+    .msg-actions { display: flex; gap: 8px; margin-top: 4px; font-size: 0.72rem; }
     .msg-group.me .msg-actions { justify-content: flex-end; }
 
-    .btn-action {
-      color: var(--text-dim);
-      cursor: pointer;
-      background: none;
-      border: none;
-      font-size: 0.72rem;
-    }
+    .btn-action { color: var(--text-dim); cursor: pointer; background: none; border: none; font-size: 0.72rem; }
     .btn-action:hover { color: #fff; text-decoration: underline; }
 
-    /* ✍️ 正在輸入提示器 */
-    .typing-status {
-      height: 20px;
-      font-size: 0.8rem;
-      color: #a78bfa;
-      font-style: italic;
-      margin-bottom: 6px;
-      padding-left: 5px;
-    }
+    .typing-status { height: 20px; font-size: 0.8rem; color: #a78bfa; font-style: italic; margin-bottom: 6px; }
 
-    /* ↩️ 回覆預覽列 (輸入框上方) */
     .reply-preview-bar {
       background: #1e293b;
       border-left: 3px solid var(--accent);
@@ -263,35 +221,11 @@
       font-size: 0.85rem;
     }
 
-    .reply-preview-bar .cancel-reply {
-      cursor: pointer;
-      color: var(--text-dim);
-      font-weight: bold;
-    }
-
     .chat-input-box { display: flex; gap: 8px; }
+    .chat-input-box input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 14px; border-radius: 8px; outline: none; }
+    .btn-send { background: var(--primary); color: white; border: none; padding: 0 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-    .chat-input-box input {
-      flex: 1;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 8px;
-      outline: none;
-    }
-
-    .btn-send {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 0 18px;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    /* 📸 媒體牆 */
+    /* 📸 媒體牆與進度條 */
     .upload-section {
       background: #0f172a;
       padding: 15px;
@@ -323,6 +257,23 @@
       margin-left: 8px;
     }
 
+    .progress-bar-container {
+      width: 100%;
+      background: #334155;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      width: 0%;
+      transition: width 0.2s;
+    }
+
     .media-gallery {
       height: 380px;
       overflow-y: auto;
@@ -345,7 +296,6 @@
       height: 110px;
       object-fit: cover;
       background: #000;
-      cursor: pointer;
     }
 
     .media-meta {
@@ -368,9 +318,7 @@
     <div class="welcome-card">
       <h1>🤫 315的秘密基地</h1>
       <p>請輸入你的名字或暱稱，即可解鎖即時聊天室與照片影片共享區！</p>
-      
       <input type="text" id="inputName" placeholder="例如：阿傑 / 小明" onkeypress="if(event.key==='Enter') enterSecretBase()">
-      
       <button class="btn-enter-base" onclick="enterSecretBase()">🚀 進入 315 秘密基地</button>
     </div>
   </div>
@@ -390,20 +338,15 @@
       <!-- 💬 聊天室 -->
       <div class="card">
         <div class="card-title">💬 基地即時聊天室</div>
-        
-        <!-- 訊息列表 (可向上滑動看歷史紀錄) -->
         <div class="chat-messages" id="chatBox"></div>
-
-        <!-- ✍️ 正在輸入中狀態提示 -->
         <div class="typing-status" id="typingStatus"></div>
 
-        <!-- ↩️ IG 模式回覆預覽條 -->
         <div class="reply-preview-bar" id="replyBar" style="display: none;">
           <div>
             回覆 <span id="replyTargetUser" style="color:#a78bfa; font-weight:bold;"></span>：
             <span id="replyTargetText" style="color:#cbd5e1;"></span>
           </div>
-          <span class="cancel-reply" onclick="cancelReply()">✕</span>
+          <span style="cursor:pointer; color:var(--text-dim);" onclick="cancelReply()">✕</span>
         </div>
 
         <div class="chat-input-box">
@@ -416,10 +359,15 @@
       <div class="card">
         <div class="card-title">📸 照片 & 影片共享牆</div>
         <div class="upload-section">
-          <label for="mediaInput" class="file-select-label">選擇照片/短影片</label>
+          <label for="mediaInput" class="file-select-label">選擇照片/影片</label>
           <input type="file" id="mediaInput" accept="image/*,video/*" style="display:none;" onchange="updateFileText()">
           <span id="fileText" style="font-size:0.8rem; color: var(--text-dim); display:block; margin-bottom:8px;">尚未選擇檔案</span>
           <button class="btn-upload" onclick="uploadMedia()" id="btnUploadMedia">上傳分享</button>
+          
+          <!-- 上傳進度條 -->
+          <div class="progress-bar-container" id="progressBarBox">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
         </div>
         <div class="media-gallery" id="mediaGallery"></div>
       </div>
@@ -429,7 +377,7 @@
   <!-- Firebase JavaScript 邏輯 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, updateDoc, doc, setDoc, query, orderBy, onSnapshot, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, doc, setDoc, query, orderBy, onSnapshot, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCDzq7amQBKhQ9hPFNhOPE1pCpbrTusVX8",
@@ -444,83 +392,53 @@
     const db = getFirestore(app);
 
     let currentUser = localStorage.getItem('user_315_name') || "";
-    let activeReply = null; // 紀錄目前引用的回覆訊息
+    let activeReply = null;
     let typingTimer = null;
 
-    // 🚀 進入秘密基地
+    // 進入與離開秘密基地
     window.enterSecretBase = function() {
       const nameVal = document.getElementById('inputName').value.trim();
-      if (!nameVal) {
-        alert("請輸入名字才能進入喔！");
-        return;
-      }
+      if (!nameVal) { alert("請輸入名字才能進入喔！"); return; }
       currentUser = nameVal;
       localStorage.setItem('user_315_name', currentUser);
-      
       document.getElementById('displayUserName').innerText = `👤 ${currentUser}`;
       document.getElementById('welcomeView').style.display = 'none';
       document.getElementById('baseView').style.display = 'block';
     };
 
-    // 🚪 離開或切換名字
     window.exitSecretBase = function() {
       document.getElementById('welcomeView').style.display = 'flex';
       document.getElementById('baseView').style.display = 'none';
     };
 
-    if (currentUser) {
-      document.getElementById('inputName').value = currentUser;
-    }
+    if (currentUser) document.getElementById('inputName').value = currentUser;
 
     function formatTime(timestamp) {
       if (!timestamp) return '剛才';
       const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-      const hh = String(date.getHours()).padStart(2, '0');
-      const mm = String(date.getMinutes()).padStart(2, '0');
-      return `${hh}:${mm}`;
+      return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
     }
 
-    // --- ✍️ 正在輸入中 (Typing Indicator) ---
+    // --- 💬 聊天室邏輯 ---
     window.handleTypingInput = function() {
       if (!currentUser) return;
-
-      // 廣播自己在輸入中
-      setDoc(doc(db, "secret315_typing", currentUser), {
-        sender: currentUser,
-        isTyping: true,
-        updatedAt: Date.now()
-      });
-
+      setDoc(doc(db, "secret315_typing", currentUser), { sender: currentUser, isTyping: true, updatedAt: Date.now() });
       clearTimeout(typingTimer);
       typingTimer = setTimeout(() => {
-        setDoc(doc(db, "secret315_typing", currentUser), {
-          sender: currentUser,
-          isTyping: false,
-          updatedAt: Date.now()
-        });
+        setDoc(doc(db, "secret315_typing", currentUser), { sender: currentUser, isTyping: false, updatedAt: Date.now() });
       }, 2500);
     };
 
-    // 即時監聽其他人是否在輸入
     onSnapshot(collection(db, "secret315_typing"), (snapshot) => {
       const typers = [];
       const now = Date.now();
       snapshot.forEach(docSnap => {
         const data = docSnap.data();
-        if (data.sender !== currentUser && data.isTyping && (now - data.updatedAt < 3500)) {
-          typers.push(data.sender);
-        }
+        if (data.sender !== currentUser && data.isTyping && (now - data.updatedAt < 3500)) typers.push(data.sender);
       });
-
-      const typingStatusDiv = document.getElementById('typingStatus');
-      if (typers.length > 0) {
-        typingStatusDiv.innerText = `✍️ ${typers.join(', ')} 正在輸入訊息...`;
-      } else {
-        typingStatusDiv.innerText = '';
-      }
+      document.getElementById('typingStatus').innerText = typers.length > 0 ? `✍️ ${typers.join(', ')} 正在輸入訊息...` : '';
     });
 
-    // --- ↩️ 回覆訊息選取 ---
     window.setReply = function(sender, text) {
       activeReply = { sender, text };
       document.getElementById('replyTargetUser').innerText = sender;
@@ -534,48 +452,24 @@
       document.getElementById('replyBar').style.display = 'none';
     };
 
-    // --- 🗑️ 收回訊息功能 ---
     window.recallMessage = async function(docId) {
       if (!confirm("確定要收回這條訊息嗎？")) return;
-      try {
-        await updateDoc(doc(db, "secret315_chats", docId), {
-          isRecalled: true,
-          text: ""
-        });
-      } catch (err) {
-        console.error("收回失敗：", err);
-      }
+      await updateDoc(doc(db, "secret315_chats", docId), { isRecalled: true, text: "" });
     };
 
-    // --- 💬 發送聊天訊息 ---
     window.sendChatMessage = async function() {
       const input = document.getElementById('msgInput');
       const text = input.value.trim();
       if (!text || !currentUser) return;
 
       input.value = "";
-      
-      // 清除輸入狀態
       setDoc(doc(db, "secret315_typing", currentUser), { sender: currentUser, isTyping: false, updatedAt: Date.now() });
 
-      const msgPayload = {
-        sender: currentUser,
-        text: text,
-        createdAt: new Date(),
-        isRecalled: false,
-        replyTo: activeReply || null
-      };
-
+      const msgPayload = { sender: currentUser, text: text, createdAt: new Date(), isRecalled: false, replyTo: activeReply || null };
       cancelReply();
-
-      try {
-        await addDoc(collection(db, "secret315_chats"), msgPayload);
-      } catch (err) {
-        console.error("發送失敗：", err);
-      }
+      await addDoc(collection(db, "secret315_chats"), msgPayload);
     };
 
-    // 即時連線聊天室 (載入最新 100 條，支援順暢滾動歷史)
     const chatQuery = query(collection(db, "secret315_chats"), orderBy("createdAt", "asc"), limit(100));
     onSnapshot(chatQuery, (snapshot) => {
       const chatBox = document.getElementById('chatBox');
@@ -590,114 +484,148 @@
         const groupDiv = document.createElement('div');
         groupDiv.className = `msg-group ${isMe ? 'me' : 'other'}`;
 
-        let contentHtml = '';
-
         if (data.isRecalled) {
-          // 已收回訊息顯示
-          contentHtml = `
+          groupDiv.innerHTML = `
             <div class="msg-header"><span>${data.sender}</span><span>${formatTime(data.createdAt)}</span></div>
             <div class="msg-item recalled">🚫 ${data.sender} 已收回訊息</div>
           `;
         } else {
-          // 正常訊息 (包含 IG 引言回覆)
-          let replyBlock = '';
-          if (data.replyTo) {
-            replyBlock = `
-              <div class="reply-quote">
-                <div class="reply-user">↩️ ${escapeHtml(data.replyTo.sender)}</div>
-                <div>${escapeHtml(data.replyTo.text)}</div>
-              </div>
-            `;
-          }
+          let replyBlock = data.replyTo ? `<div class="reply-quote"><div style="font-weight:bold; color:#a78bfa;">↩️ ${escapeHtml(data.replyTo.sender)}</div><div>${escapeHtml(data.replyTo.text)}</div></div>` : '';
+          let actionButtons = `<button class="btn-action" onclick="setReply('${escapeHtml(data.sender)}', '${escapeHtml(data.text)}')">↩️ 回覆</button>`;
+          if (isMe) actionButtons += ` <button class="btn-action" onclick="recallMessage('${docId}')">🗑️ 收回</button>`;
 
-          let actionButtons = `
-            <button class="btn-action" onclick="setReply('${escapeHtml(data.sender)}', '${escapeHtml(data.text)}')">↩️ 回覆</button>
-          `;
-
-          if (isMe) {
-            actionButtons += ` <button class="btn-action" onclick="recallMessage('${docId}')">🗑️ 收回</button>`;
-          }
-
-          contentHtml = `
+          groupDiv.innerHTML = `
             <div class="msg-header"><span>${data.sender}</span><span>${formatTime(data.createdAt)}</span></div>
-            <div class="msg-item">
-              ${replyBlock}
-              <div>${escapeHtml(data.text)}</div>
-            </div>
+            <div class="msg-item">${replyBlock}<div>${escapeHtml(data.text)}</div></div>
             <div class="msg-actions">${actionButtons}</div>
           `;
         }
-
-        groupDiv.innerHTML = contentHtml;
         chatBox.appendChild(groupDiv);
       });
 
-      // 如果原本就在底部，有新訊息時自動捲動到底部
-      if (isAtBottom) {
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }
+      if (isAtBottom) chatBox.scrollTop = chatBox.scrollHeight;
     });
 
-    // 📸 媒體選擇提示
+    // --- 📸 媒體切片上傳與拼接重組邏輯 ---
     window.updateFileText = function() {
       const fileInput = document.getElementById('mediaInput');
-      const textSpan = document.getElementById('fileText');
-      if (fileInput.files.length > 0) {
-        textSpan.innerText = `已選擇：${fileInput.files[0].name}`;
-      } else {
-        textSpan.innerText = "尚未選擇檔案";
-      }
+      document.getElementById('fileText').innerText = fileInput.files.length > 0 ? `已選擇：${fileInput.files[0].name}` : "尚未選擇檔案";
     };
 
-    // 📸 上傳照片或短影片
     window.uploadMedia = async function() {
       const fileInput = document.getElementById('mediaInput');
-      if (fileInput.files.length === 0) {
-        alert("請先選擇照片或影片！");
-        return;
-      }
+      if (fileInput.files.length === 0) { alert("請先選擇照片或影片！"); return; }
 
       const file = fileInput.files[0];
       const isVideo = file.type.startsWith('video/');
-
       const btn = document.getElementById('btnUploadMedia');
-      btn.innerText = "處理中...";
+      const progressBox = document.getElementById('progressBarBox');
+      const progressBar = document.getElementById('progressBar');
+
+      if (isVideo && file.size > 20 * 1024 * 1024) {
+        alert("影片大小請控制在 20MB 以內，上傳會比較順暢喔！");
+        return;
+      }
+
       btn.disabled = true;
+      progressBox.style.display = 'block';
 
       try {
-        let dataUrl = "";
         if (isVideo) {
-          if (file.size > 700 * 1024) {
-            alert("短影片大小請控制在 700KB 以內喔！");
-            btn.innerText = "上傳分享";
-            btn.disabled = false;
-            return;
+          // 🎥 影片：切片分段上傳 (500KB 每塊)
+          const CHUNK_SIZE = 500 * 1024;
+          const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+
+          // 1. 建立主影片卡片紀錄
+          btn.innerText = "建立影片資訊...";
+          const mediaDocRef = await addDoc(collection(db, "secret315_media"), {
+            sender: currentUser,
+            isVideo: true,
+            isChunked: true,
+            totalChunks: totalChunks,
+            createdAt: new Date()
+          });
+
+          // 2. 循環分片上傳子集合 (Sub-collection)
+          for (let i = 0; i < totalChunks; i++) {
+            const start = i * CHUNK_SIZE;
+            const end = Math.min(file.size, start + CHUNK_SIZE);
+            const chunkBlob = file.slice(start, end);
+            const base64Chunk = await blobToBase64(chunkBlob);
+
+            await addDoc(collection(db, `secret315_media/${mediaDocRef.id}/chunks`), {
+              index: i,
+              data: base64Chunk
+            });
+
+            // 更新進度條
+            const percent = Math.round(((i + 1) / totalChunks) * 100);
+            progressBar.style.width = `${percent}%`;
+            btn.innerText = `上傳中 ${percent}%...`;
           }
-          dataUrl = await fileToBase64(file);
+
         } else {
+          // 🖼️ 照片：自動壓縮為輕量圖片上傳
           btn.innerText = "壓縮照片中...";
-          dataUrl = await compressImage(file, 1024, 0.7);
+          progressBar.style.width = '50%';
+          const dataUrl = await compressImage(file, 1024, 0.7);
+
+          btn.innerText = "上傳中...";
+          await addDoc(collection(db, "secret315_media"), {
+            sender: currentUser,
+            url: dataUrl,
+            isVideo: false,
+            createdAt: new Date()
+          });
+          progressBar.style.width = '100%';
         }
 
-        btn.innerText = "上傳中...";
-        await addDoc(collection(db, "secret315_media"), {
-          sender: currentUser,
-          url: dataUrl,
-          isVideo: isVideo,
-          createdAt: new Date()
-        });
-
-        alert("上傳成功！");
+        alert("上傳分享成功！");
         fileInput.value = "";
         document.getElementById('fileText').innerText = "尚未選擇檔案";
       } catch (err) {
         console.error("上傳失敗：", err);
-        alert("上傳失敗，請選擇較小的檔案再試一次！");
+        alert("上傳失敗，請試試看較小的檔案！");
       } finally {
         btn.innerText = "上傳分享";
         btn.disabled = false;
+        setTimeout(() => { progressBox.style.display = 'none'; progressBar.style.width = '0%'; }, 1000);
       }
     };
+
+    // 🧩 下載所有切片並拼還原影片
+    async function loadAndStitchVideo(mediaId, videoElement) {
+      try {
+        const chunksQuery = query(collection(db, `secret315_media/${mediaId}/chunks`), orderBy("index", "asc"));
+        const snapshot = await getDocs(chunksQuery);
+        const blobParts = [];
+
+        snapshot.forEach(docSnap => {
+          const base64Data = docSnap.data().data;
+          const byteCharacters = atob(base64Data.split(',')[1]);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          blobParts.push(new Uint8Array(byteNumbers));
+        });
+
+        const fullBlob = new Blob(blobParts, { type: 'video/mp4' });
+        const videoUrl = URL.createObjectURL(fullBlob);
+        videoElement.src = videoUrl;
+      } catch (err) {
+        console.error("影片拼組失敗：", err);
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(blob);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
 
     function compressImage(file, maxWidth = 1024, quality = 0.7) {
       return new Promise((resolve, reject) => {
@@ -708,35 +636,14 @@
           img.src = e.target.result;
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            let width = img.width;
-            let height = img.height;
-
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-
+            let width = img.width, height = img.height;
+            if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+            canvas.width = width; canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve(compressedDataUrl);
+            resolve(canvas.toDataURL('image/jpeg', quality));
           };
-          img.onerror = (err) => reject(err);
         };
-        reader.onerror = (err) => reject(err);
-      });
-    }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
       });
     }
 
@@ -744,27 +651,41 @@
       return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    // 即時連線媒體庫
+    // 📸 即時監聽媒體庫展示牆
     const mediaQuery = query(collection(db, "secret315_media"), orderBy("createdAt", "desc"), limit(30));
     onSnapshot(mediaQuery, (snapshot) => {
       const gallery = document.getElementById('mediaGallery');
       gallery.innerHTML = '';
       snapshot.forEach(docSnap => {
         const data = docSnap.data();
+        const docId = docSnap.id;
         const card = document.createElement('div');
         card.className = 'media-card';
 
-        let mediaHtml = data.isVideo 
-          ? `<video src="${data.url}" controls></video>` 
-          : `<img src="${data.url}" alt="Shared Photo" onclick="window.open('${data.url}')">`;
+        if (data.isVideo) {
+          const videoElement = document.createElement('video');
+          videoElement.controls = true;
 
-        card.innerHTML = `
-          ${mediaHtml}
-          <div class="media-meta">
-            <div>👤 ${data.sender}</div>
-            <div style="font-size:0.68rem; color:#64748b;">${formatTime(data.createdAt)}</div>
-          </div>
-        `;
+          if (data.isChunked) {
+            // 切片影片：執行自動重組
+            loadAndStitchVideo(docId, videoElement);
+          } else {
+            videoElement.src = data.url;
+          }
+
+          card.appendChild(videoElement);
+        } else {
+          const imgElement = document.createElement('img');
+          imgElement.src = data.url;
+          imgElement.onclick = () => window.open(data.url);
+          card.appendChild(imgElement);
+        }
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'media-meta';
+        metaDiv.innerHTML = `<div>👤 ${data.sender}</div><div style="font-size:0.68rem; color:#64748b;">${formatTime(data.createdAt)}</div>`;
+        card.appendChild(metaDiv);
+
         gallery.appendChild(card);
       });
     });
