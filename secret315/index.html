@@ -81,7 +81,7 @@
 
     header {
       background: linear-gradient(135deg, #1e1b4b, #311b92);
-      padding: 15px 20px;
+      padding: 15px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -98,7 +98,7 @@
       background: rgba(255,255,255,0.15);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.3);
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 15px;
       font-size: 0.85rem;
       cursor: pointer;
@@ -106,16 +106,17 @@
     .btn-exit:hover { background: rgba(255,255,255,0.3); }
 
     .container {
-      max-width: 1050px;
+      max-width: 1400px; /* 拓寬版面，釋放寬螢幕空間 */
       margin: 20px auto;
-      padding: 0 15px;
+      padding: 0 20px;
       display: grid;
       grid-template-columns: 1fr;
       gap: 25px;
+      align-items: start;
     }
 
-    @media (min-width: 768px) {
-      .container { grid-template-columns: 1fr 1fr; }
+    @media (min-width: 900px) {
+      .container { grid-template-columns: 1fr 1.2fr; } /* 讓媒體牆稍微寬一點 */
     }
 
     .card {
@@ -132,7 +133,7 @@
 
     /* 💬 聊天室 */
     .chat-messages {
-      height: 420px;
+      height: 520px;
       overflow-y: auto;
       background: #0b1329;
       border-radius: 12px;
@@ -207,7 +208,7 @@
     .chat-input-box input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 14px; border-radius: 8px; outline: none; }
     .btn-send { background: var(--primary); color: white; border: none; padding: 0 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-    /* 📸 QWER 風格媒體牆 */
+    /* 📸 媒體牆 */
     .upload-section {
       background: #0f172a;
       padding: 14px;
@@ -258,13 +259,16 @@
       transition: width 0.2s;
     }
 
+    /* 調整 media-gallery：根據照片動態伸縮，且加大縮圖卡片 */
     .media-gallery {
-      height: 420px;
+      min-height: 150px;
+      max-height: 650px;
       overflow-y: auto;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 12px;
-      padding-right: 4px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* 最小寬度由 140px 調高至 200px */
+      gap: 16px;
+      padding-right: 6px;
+      transition: all 0.3s ease;
     }
 
     .media-card {
@@ -298,7 +302,7 @@
     .media-card img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover; /* 改為 cover 讓網格圖片整齊大方 */
       cursor: pointer;
       transition: transform 0.3s ease;
     }
@@ -310,7 +314,7 @@
     .media-card video {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
     }
 
     .video-status-box {
@@ -321,14 +325,14 @@
       justify-content: center;
       background: #050b14;
       color: #a78bfa;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       padding: 10px;
       text-align: center;
     }
 
     .media-meta {
-      padding: 8px;
-      font-size: 0.72rem;
+      padding: 10px;
+      font-size: 0.78rem;
       color: var(--text-dim);
       background: #1e293b;
       display: flex;
@@ -342,7 +346,7 @@
       border: none;
       color: var(--text-dim);
       cursor: pointer;
-      font-size: 0.72rem;
+      font-size: 0.78rem;
     }
     .btn-recall-media:hover { color: #f87171; text-decoration: underline; }
 
@@ -354,7 +358,7 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       z-index: 1000;
       justify-content: center;
@@ -615,7 +619,7 @@
       }
     });
 
-    // --- 📸 媒體上傳、切片、重組與收回邏輯 (支援多檔批次上傳) ---
+    // --- 📸 媒體上傳、切片、重組與收回邏輯 ---
     window.updateFileText = function() {
       const fileInput = document.getElementById('mediaInput');
       const count = fileInput.files.length;
@@ -800,6 +804,7 @@
     onSnapshot(mediaQuery, (snapshot) => {
       const gallery = document.getElementById('mediaGallery');
       gallery.innerHTML = '';
+
       snapshot.forEach(docSnap => {
         const data = docSnap.data();
 
@@ -834,7 +839,7 @@
         metaDiv.className = 'media-meta';
         let recallBtnHtml = isMe ? `<button class="btn-recall-media" onclick="recallMedia('${docId}')">🗑️ 收回</button>` : '';
         metaDiv.innerHTML = `
-          <div>👤 ${data.sender} <span style="font-size:0.65rem; color:#64748b; margin-left:4px;">${formatTime(data.createdAt)}</span></div>
+          <div>👤 ${data.sender} <span style="font-size:0.68rem; color:#64748b; margin-left:4px;">${formatTime(data.createdAt)}</span></div>
           ${recallBtnHtml}
         `;
         card.appendChild(metaDiv);
