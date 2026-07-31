@@ -152,7 +152,7 @@
     .msg-group.other .msg-item { background: #334155; border-bottom-left-radius: 2px; }
     .msg-group.me .msg-item { background: var(--primary); border-bottom-right-radius: 2px; }
 
-    .msg-item.recalled, .media-recalled {
+    .msg-item.recalled {
       background: rgba(255, 255, 255, 0.04) !important;
       color: var(--text-dim);
       font-style: italic;
@@ -290,28 +290,30 @@
       width: 100%;
       aspect-ratio: 4 / 3;
       overflow: hidden;
-      background: #000;
+      background: #050b14;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
+    /* 改為 contain，讓圖片完整呈現不被裁切 */
     .media-card img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       cursor: pointer;
       transition: transform 0.3s ease;
     }
 
     .media-card img:hover {
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
 
+    /* 改為 contain，讓影片完整呈現不被裁切 */
     .media-card video {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
 
     .video-status-box {
@@ -320,7 +322,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #000;
+      background: #050b14;
       color: #a78bfa;
       font-size: 0.75rem;
       padding: 10px;
@@ -397,7 +399,7 @@
   <!-- 1. 歡迎 / 登入頁面 -->
   <div id="welcomeView">
     <div class="welcome-card">
-      <h1>315的大雞巴基地</h1>
+      <h1>315大雞巴基地</h1>
       <p>請輸入你的名字或暱稱，即可解鎖即時聊天室與照片影片共享區！</p>
       <input type="text" id="inputName" placeholder="例如：阿傑 / 小明" onkeypress="if(event.key==='Enter') enterSecretBase()">
       <button class="btn-enter-base" onclick="enterSecretBase()">🚀 進入 315 秘密基地</button>
@@ -407,7 +409,7 @@
   <!-- 2. 基地內部頁面 -->
   <div id="baseView">
     <header>
-      <h1>315的大雞巴基地</h1>
+      <h1>315大雞巴基地</h1>
       <div class="user-info">
         <span id="displayUserName" style="font-size: 0.9rem; color: #a5b4fc;">👤 未登入</span>
         <button class="btn-exit" onclick="exitSecretBase()">切換名字 / 離開</button>
@@ -480,6 +482,7 @@
     let currentUser = localStorage.getItem('user_315_name') || "";
     let activeReply = null;
     let typingTimer = null;
+    let isInitialChatLoad = true;
 
     // 進入與離開基地
     window.enterSecretBase = function() {
@@ -490,6 +493,11 @@
       document.getElementById('displayUserName').innerText = `👤 ${currentUser}`;
       document.getElementById('welcomeView').style.display = 'none';
       document.getElementById('baseView').style.display = 'block';
+
+      setTimeout(() => {
+        const chatBox = document.getElementById('chatBox');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }, 100);
     };
 
     window.exitSecretBase = function() {
@@ -571,7 +579,7 @@
     const chatQuery = query(collection(db, "secret315_chats"), orderBy("createdAt", "asc"), limit(100));
     onSnapshot(chatQuery, (snapshot) => {
       const chatBox = document.getElementById('chatBox');
-      const isAtBottom = chatBox.scrollHeight - chatBox.scrollTop <= chatBox.clientHeight + 80;
+      const isAtBottom = (chatBox.scrollHeight - chatBox.scrollTop) <= (chatBox.clientHeight + 120);
 
       chatBox.innerHTML = '';
       snapshot.forEach(docSnap => {
@@ -601,7 +609,13 @@
         chatBox.appendChild(groupDiv);
       });
 
-      if (isAtBottom) chatBox.scrollTop = chatBox.scrollHeight;
+      if (isInitialChatLoad || isAtBottom) {
+        chatBox.scrollTop = chatBox.scrollHeight;
+        setTimeout(() => {
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }, 50);
+        isInitialChatLoad = false;
+      }
     });
 
     // --- 📸 媒體上傳、切片、重組與收回邏輯 ---
@@ -772,42 +786,42 @@
       gallery.innerHTML = '';
       snapshot.forEach(docSnap => {
         const data = docSnap.data();
+
+        // 🚫 若已收回，直接跳過不顯示
+        if (data.isRecalled) return;
+
         const docId = docSnap.id;
         const isMe = data.sender === currentUser;
         
         const card = document.createElement('div');
         card.className = 'media-card';
 
-        if (data.isRecalled) {
-          card.innerHTML = `<div class="media-recalled">🚫 ${data.sender} 已收回此媒體</div>`;
-        } else {
-          const mediaContainer = document.createElement('div');
-          mediaContainer.className = 'media-thumb-box';
+        const mediaContainer = document.createElement('div');
+        mediaContainer.className = 'media-thumb-box';
 
-          if (data.isVideo) {
-            if (data.isChunked && !data.isReady) {
-              mediaContainer.innerHTML = `<div class="video-status-box">⏳ 影片處理傳輸中...</div>`;
-            } else if (data.isChunked && data.isReady) {
-              mediaContainer.innerHTML = `<div class="video-status-box">⏳ 載入影片中...</div>`;
-              loadAndStitchVideo(docId, data.mimeType, mediaContainer);
-            } else {
-              mediaContainer.innerHTML = `<video src="${data.url}" controls></video>`;
-            }
+        if (data.isVideo) {
+          if (data.isChunked && !data.isReady) {
+            mediaContainer.innerHTML = `<div class="video-status-box">⏳ 影片處理傳輸中...</div>`;
+          } else if (data.isChunked && data.isReady) {
+            mediaContainer.innerHTML = `<div class="video-status-box">⏳ 載入影片中...</div>`;
+            loadAndStitchVideo(docId, data.mimeType, mediaContainer);
           } else {
-            mediaContainer.innerHTML = `<img src="${data.url}" alt="Shared Photo" onclick="openLightbox('${data.url}')">`;
+            mediaContainer.innerHTML = `<video src="${data.url}" controls></video>`;
           }
-
-          card.appendChild(mediaContainer);
-
-          const metaDiv = document.createElement('div');
-          metaDiv.className = 'media-meta';
-          let recallBtnHtml = isMe ? `<button class="btn-recall-media" onclick="recallMedia('${docId}')">🗑️ 收回</button>` : '';
-          metaDiv.innerHTML = `
-            <div>👤 ${data.sender} <span style="font-size:0.65rem; color:#64748b; margin-left:4px;">${formatTime(data.createdAt)}</span></div>
-            ${recallBtnHtml}
-          `;
-          card.appendChild(metaDiv);
+        } else {
+          mediaContainer.innerHTML = `<img src="${data.url}" alt="Shared Photo" onclick="openLightbox('${data.url}')">`;
         }
+
+        card.appendChild(mediaContainer);
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'media-meta';
+        let recallBtnHtml = isMe ? `<button class="btn-recall-media" onclick="recallMedia('${docId}')">🗑️ 收回</button>` : '';
+        metaDiv.innerHTML = `
+          <div>👤 ${data.sender} <span style="font-size:0.65rem; color:#64748b; margin-left:4px;">${formatTime(data.createdAt)}</span></div>
+          ${recallBtnHtml}
+        `;
+        card.appendChild(metaDiv);
 
         gallery.appendChild(card);
       });
